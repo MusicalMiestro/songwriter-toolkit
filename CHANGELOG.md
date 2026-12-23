@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.18
+- The plan starts empty. Pick a section and press Add, in any order. Ready-made plans are still there in a dropdown if you want one
+- Add as many intros, verses, pre-choruses, choruses, bridges and outros as you want
+- Type your own section names
+- Every section can have its own words, like Chorus 2 or Bridge 2, or repeat an earlier one
+- Make different turns one repeat into its own section
+
 ## 0.17
 - Show chords as letters, music symbols, guitar pictures or piano pictures, on the Chord sheet and the print page
 
