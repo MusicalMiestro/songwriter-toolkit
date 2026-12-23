@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.15
+- Use any chords: type them, build them, or start with a ready-made set
+- Every section can have its own chords, including a single verse
+- Guitar and piano pictures for the new chord types and bass notes
+
 ## 0.14
 - The Rhymes page shows how many words are in each group in parentheses
 

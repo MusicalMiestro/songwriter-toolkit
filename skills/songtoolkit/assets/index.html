@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="stk-version" content="0.14">
+<meta name="stk-version" content="0.15">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Songwriter Tool Kit</title>
 <meta name="claude:search" content="A songwriting workspace for beginners. A guided first song walks from idea to chorus to verses to a finished song. Also has a lyric sheet, Claude chat, Build backwards, a Suggestor that can give notes without writing, idea starters, rhymes, a chord helper for guitar and piano, lyric checks, saved songs and a print page.">
@@ -565,19 +565,34 @@ td.r,th.r{text-align:right;white-space:nowrap}
   <p class="small">The kit finds rhymes by sound. The sounds come from the CMU Pronouncing Dictionary. Click a word to see its rhymes. Near rhymes have the same vowel sound but a different end sound.</p>
 </section>
 <section id="v-chords">
-  <p class="lead">Choose a mood and a key. Then choose chords for each section. Three or four chords are sufficient for a full song.</p>
+  <p class="lead">Use any chords you want. Type them, build them, or start with a ready-made set.</p>
   <div class="panel">
+    <h2>Your chords</h2>
+    <label for="cBox">Type chords with a space between them</label>
+    <input id="cBox" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="G  D/F#  Em7  Cadd9">
+    <p class="small" id="cBad" role="status"></p>
     <div class="g3">
-      <div><label for="cMood" style="margin-top:0">Mood</label><select id="cMood"></select></div>
-      <div><label for="cKey" style="margin-top:0">Key</label><select id="cKey"></select></div>
-      <div><label for="cInst" style="margin-top:0">Show me</label><select id="cInst"><option value="guitar">Guitar</option><option value="piano">Piano</option></select></div>
+      <div><label for="cRoot">Chord</label><select id="cRoot"></select></div>
+      <div><label for="cType">Type</label><select id="cType"></select></div>
+      <div><label for="cBass">Bass note (optional)</label><select id="cBass"></select></div>
     </div>
-    <p class="small" id="cTip"></p>
-    <div id="cList"></div>
-    <div class="row-btns"><button class="btn" id="cPlay">Play it</button><button class="btn hot" data-use="verse">Use for verses</button><button class="btn hot" data-use="chorus">Use for choruses</button><button class="btn hot" data-use="bridge">Use for the bridge</button></div>
+    <div class="row-btns"><button class="btn" id="cAdd">Add this chord</button><button class="btn" id="cBack">Remove the last chord</button><button class="btn" id="cPlay">Play it</button></div>
+    <div class="addpart"><div><label for="cFor">Use these chords for</label><select id="cFor"></select></div><button class="btn hot" id="cUse">Use</button></div>
+    <p class="small" id="cMsg" role="status"></p>
+    <label for="cInst">Show me</label><select id="cInst" style="max-width:220px"><option value="guitar">Guitar</option><option value="piano">Piano</option></select>
     <h3>How to play them</h3>
     <div class="shapes" id="cShapes"></div>
     <p class="small" id="cShapeTip"></p>
+  </div>
+  <div class="panel">
+    <h2>Ready-made sets</h2>
+    <div class="g3">
+      <div><label for="cMood" style="margin-top:0">Mood</label><select id="cMood"></select></div>
+      <div><label for="cKey" style="margin-top:0">Key</label><select id="cKey"></select></div>
+    </div>
+    <p class="small" id="cTip"></p>
+    <div id="cList"></div>
+    <p class="small">Click a set to put it in the chord box. Then change it if you want to.</p>
   </div>
   <div class="panel">
     <h2>Chords in this song</h2>
@@ -647,7 +662,7 @@ td.r,th.r{text-align:right;white-space:nowrap}
 
 </main>
 
-<footer class="credit"><span>Songwriter Tool Kit, version 0.14 (beta)</span><span>Created by Christopher Rowe</span></footer>
+<footer class="credit"><span>Songwriter Tool Kit, version 0.15 (beta)</span><span>Created by Christopher Rowe</span></footer>
 
 <script>
 {
@@ -713,7 +728,7 @@ function newId(){ return 's' + Date.now().toString(36) + Math.random().toString(
 function blankSong(){
   return {id:newId(), artist:'', album:'', title:'Untitled song', lyrics:'', notes:'',
     bpm:120, beats:4, unit:4, feel:1, target:'3:00', chat:[], heart:{}, checks:{}, versions:[], scenes:[], locked:[], back:{}, howSung:'', rhyme:{},
-    chords:{}, perLine:1, at:'', shape:null, drafts:{},   // these three belong to the guide
+    chords:{}, chordBox:'', perLine:1, at:'', shape:null, drafts:{},   // these three belong to the guide
     saved:0, edited:Date.now()};
 }
 
@@ -2741,7 +2756,7 @@ function layOut(){
   const extra = ss.filter(s => !used.some(u => !u.blank && (u === s || (same(u.name, s.name) && body(u) === body(s)))));
 
   // number the verses again in case they moved
-  const num = {}, old = used.concat(extra).map(s => s.name).concat(shape, cur.locked, Object.keys(cur.drafts), Object.keys(cur.back), cur.scenes.map(x => x.sec || ''));
+  const num = {}, old = used.concat(extra).map(s => s.name).concat(shape, cur.locked, Object.keys(cur.drafts), Object.keys(cur.back), Object.keys(cur.chords), cur.scenes.map(x => x.sec || ''));
   let n = 0;
   old.forEach(x => { if(/^verse \d+$/i.test(x) && !num[x.toLowerCase()]) num[x.toLowerCase()] = 'Verse ' + (++n); });
   const now = x => num[String(x).toLowerCase()] || x;
@@ -2757,6 +2772,7 @@ function layOut(){
   const keys = o => Object.fromEntries(Object.entries(o).map(([k,v]) => [now(k), v]));
   cur.shape = shape.map(now); cur.locked = cur.locked.map(now);
   cur.drafts = keys(cur.drafts); cur.back = keys(cur.back);
+  cur.chords = Object.fromEntries(Object.entries(cur.chords).map(([k,v]) => [now(k).toLowerCase(), v]));
   cur.scenes.forEach(x => { if(x.sec) x.sec = now(x.sec); });
   setLyrics(next);
   return 'The lyric sheet is now in the order of your plan.' + note;
@@ -2852,18 +2868,99 @@ const keys = {
   Em:'Em - G Am Bm C D', Am:'Am - C Dm Em F G', Dm:'Dm - F Gm Am Bb C'
 };
 const easy = {G:'easy guitar', C:'easy piano', Em:'easy guitar', Am:'easy'};
-// low E string to high E. x = don't play it
-const frets = {C:'x32010', D:'xx0232', Dm:'xx0231', E:'022100', Em:'022000', F:'xx3211', G:'320003', Gm:'355333', A:'x02220', Am:'x02210', Bb:'x13331', B:'x24442', Bm:'x24432', 'C#m':'x46654', 'F#m':'244222', 'G#m':'466444'};
-const sharps = ['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
-const rootOf = c => { const r = c.replace('m',''); return r === 'Bb' ? 10 : sharps.indexOf(r); };
-const notesOf = c => { const r = rootOf(c); return [r, r + (c.endsWith('m') ? 3 : 4), r + 7]; };
-const flat = {'A#':'Bb'};
-const noteName = (n, c) => { const s = sharps[n % 12]; return /^(Gm|Bb|F|Dm)/.test(c) ? flat[s] || s : s; };
-const chordsFor = (key, nums) => nums.map(n => keys[key].split(' ')[n-1]);
-let cPick = 0;
+// what's in each kind of chord, counted from its own major scale
+const kinds = {
+  '':['Major','1 3 5'], m:['Minor','1 b3 5'], 7:['7','1 3 5 b7'], maj7:['Major 7','1 3 5 7'], m7:['Minor 7','1 b3 5 b7'],
+  sus2:['Sus 2','1 2 5'], sus4:['Sus 4','1 4 5'], add9:['Add 9','1 3 5 9'], 5:['Power chord (5)','1 5'], 6:['6','1 3 5 6'], m6:['Minor 6','1 b3 5 6'],
+  9:['9','1 3 5 b7 9'], maj9:['Major 9','1 3 5 7 9'], m9:['Minor 9','1 b3 5 b7 9'], madd9:['Minor add 9','1 b3 5 9'], '7sus4':['7 sus 4','1 4 5 b7'],
+  11:['11','1 5 b7 9 11'], 13:['13','1 3 5 b7 13'], '7b9':['7 flat 9','1 3 5 b7 b9'], '7#9':['7 sharp 9','1 3 5 b7 #9'], mmaj7:['Minor major 7','1 b3 5 7'],
+  dim:['Diminished','1 b3 b5'], dim7:['Diminished 7','1 b3 b5 bb7'], m7b5:['Half diminished','1 b3 b5 b7'], aug:['Augmented','1 3 #5']
+};
+const alias = {M:'', maj:'', major:'', min:'m', '-':'m', M7:'maj7', min7:'m7', '-7':'m7', sus:'sus4', '7sus':'7sus4', add2:'add9', 2:'sus2', M9:'maj9', min9:'m9', min6:'m6', '+':'aug', '°':'dim', o:'dim', '°7':'dim7', o7:'dim7', 'ø':'m7b5', 'ø7':'m7b5', mM7:'mmaj7', 'm(maj7)':'mmaj7'};
+const roots = ['C','C#','Db','D','D#','Eb','E','F','F#','Gb','G','G#','Ab','A','A#','Bb','B'];
+const semis = {C:0, D:2, E:4, F:5, G:7, A:9, B:11}, letters = 'CDEFGAB', major = [0,2,4,5,7,9,11];
+const bend = t => [...t].reduce((n,x) => n + (x === '#' ? 1 : x === 'b' ? -1 : 0), 0);
+const pc = n => (semis[n[0]] + bend(n.slice(1)) + 12) % 12;
 
-function chordSet(part){ const c = cur.chords[part]; return c ? chordsFor(c.key, c.nums) : null; }
-function chordText(){ return ['verse','chorus','bridge'].filter(p => cur.chords[p]).map(p => p + ': ' + chordSet(p).join(' ') + ' (key of ' + cur.chords[p].key + ')').join('\n'); }
+// "D/F#" -> {root:'D', kind:'', bass:'F#'}. kind is null if it's a real looking chord the kit has no notes for
+function readChord(c){
+  const m = c.match(/^([A-G][#b]?)((?:maj|major|min|dim|aug|sus|add|no|omit|[mMo°ø+\-#b()]|\d)*)(?:\/([A-G][#b]?))?$/);
+  if(!m) return null;
+  const k = m[2] in alias ? alias[m[2]] : m[2];
+  return {root:m[1], kind:k in kinds ? k : null, bass:m[3] || ''};
+}
+// [name, half steps above the root] for each note, spelled the right way
+function tones(c){
+  const x = readChord(c); if(!x || x.kind === null) return null;
+  return kinds[x.kind][1].split(' ').map(d => {
+    const deg = +d.replace(/\D/g,'') - 1, up = major[deg % 7] + 12*Math.floor(deg/7) + bend(d);
+    const l = letters[(letters.indexOf(x.root[0]) + deg) % 7];
+    let off = (pc(x.root) + up - semis[l]) % 12; if(off > 6) off -= 12;
+    return [l + (off < 0 ? 'b'.repeat(-off) : '#'.repeat(off)), up];
+  });
+}
+// piano keys to press, 0 = the low C
+function keysOf(c){
+  const x = readChord(c), t = tones(c); if(!t) return null;
+  const out = t.map(([name, up]) => { let n = pc(x.root) + up; if(x.bass && n <= pc(x.bass)) n += 12; if(n > 23) n -= 12; return [name, n]; });
+  if(x.bass) return [[x.bass, pc(x.bass)], ...out.filter(o => o[1] % 12 !== pc(x.bass))];
+  return out;
+}
+function cleanChord(c){ c = c.replace(/♯/g,'#').replace(/♭/g,'b'); return c[0].toUpperCase() + c.slice(1).replace(/\/[a-g]/, y => y.toUpperCase()); }
+function readBox(t){
+  const good = [], bad = [];
+  t.split(/[\s,|]+/).filter(x => x && x !== '-').forEach(x => { const c = cleanChord(x); readChord(c) ? good.push(c) : bad.push(x); });
+  return {good, bad};
+}
+
+// guitar shapes people learn first, low E string to high E. x = don't play it
+const frets = {C:'x32010', D:'xx0232', Dm:'xx0231', E:'022100', Em:'022000', F:'xx3211', G:'320003', Gm:'355333', A:'x02220', Am:'x02210', Bb:'x13331', B:'x24442', Bm:'x24432', 'C#m':'x46654', 'F#m':'244222', 'G#m':'466444',
+  A7:'x02020', B7:'x21202', C7:'x32310', D7:'xx0212', E7:'020100', G7:'320001', Am7:'x02010', Em7:'022030', Dm7:'xx0211', Bm7:'x20202', Cmaj7:'x32000', Fmaj7:'xx3210', Gmaj7:'320002', Amaj7:'x02120', Dmaj7:'xx0222', Emaj7:'021100',
+  Cadd9:'x32030', Gadd9:'300203', Dsus2:'xx0230', Dsus4:'xx0233', Asus2:'x02200', Asus4:'x02230', Esus4:'022200', 'D/F#':'200232', 'G/B':'x20003', 'C/G':'332010', 'C/E':'032010', 'Am/G':'302210', 'A/C#':'x42220'};
+const strings = [4,9,2,7,11,4], shapeMemo = {};
+// anything else: try every hand position and keep the easiest shape that has the right notes
+function shapeFor(c){
+  if(frets[c]) return [...frets[c]].map(x => x === 'x' ? -1 : +x);
+  if(c in shapeMemo) return shapeMemo[c];
+  const x = readChord(c), t = tones(c);
+  if(!t) return shapeMemo[c] = null;
+  const r = pc(x.root), low = x.bass ? pc(x.bass) : r;
+  const all = t.map(n => (r + n[1]) % 12), ok = new Set(all.concat(low));
+  // the 5th can be left out of the big chords
+  const must = all.filter((n,i) => all.length < 4 || !/5/.test(kinds[x.kind][1].split(' ')[i]) || /b5|#5/.test(kinds[x.kind][1]));
+  let best = null, bestAt = 1e9;
+  const test = f => {
+    const on = f.map((v,i) => v < 0 ? -1 : i).filter(i => i >= 0);
+    if(on.length < Math.min(4, x.kind === '5' ? 3 : 4)) return;
+    if((strings[on[0]] + f[on[0]]) % 12 !== low || on[on.length-1] - on[0] !== on.length - 1) return;
+    const have = new Set(on.map(i => (strings[i] + f[i]) % 12));
+    if(!must.every(n => have.has(n))) return;
+    const down = on.filter(i => f[i] > 0), min = Math.min(...down.map(i => f[i])), first = down.find(i => f[i] === min);
+    const bar = down.filter(i => f[i] === min).length > 1 && on.every(i => i < first || f[i] > 0);
+    const fingers = bar ? 1 + down.filter(i => f[i] > min).length : down.length;
+    if(fingers > 4) return;
+    const at = (down.length ? min : 0)*3 + fingers*2 + (bar ? 2 : 0) - on.length*2 + (Math.max(...f) - min)*1.5 + (all.every(n => have.has(n)) ? 0 : 3) + (min > 4 && on.some(i => !f[i]) ? 6 : 0);
+    if(at < bestAt){ bestAt = at; best = f.slice(); }
+  };
+  for(let p = 1; p < 11; p++){
+    const pick = strings.map(st => { const o = [-1]; if(ok.has(st)) o.push(0); for(let v = p; v < p+4; v++) if(ok.has((st + v) % 12)) o.push(v); return o; });
+    const f = [];
+    const walk = i => { if(i === 6) return test(f); pick[i].forEach(v => { f[i] = v; walk(i+1); }); };
+    walk(0);
+  }
+  return shapeMemo[c] = best;
+}
+const chordsFor = (key, nums) => nums.map(n => keys[key].split(' ')[n-1]);
+
+// chords are saved for a kind of section ("verse") or for one section ("verse 3")
+const setNames = {verse:'All verses', chorus:'All choruses', bridge:'Bridge'};
+const setName = k => setNames[k] || k.replace(/(^|[\s-])[a-z]/g, x => x.toUpperCase());
+function chordSet(part){ const c = cur.chords[part]; return !c ? null : c.names || chordsFor(c.key, c.nums); }   // nums = songs from before 0.15
+function chordsIn(name){ return chordSet(name.toLowerCase()) || chordSet(partFor(name)); }
+function chordText(){ return Object.keys(cur.chords).filter(chordSet).map(k => setName(k) + ': ' + chordSet(k).join(' ')).join('\n'); }
+$('cRoot').innerHTML = roots.map(r => `<option>${r}</option>`).join('');
+$('cBass').innerHTML = '<option value="">None</option>' + roots.map(r => `<option>${r}</option>`).join('');
+$('cType').innerHTML = Object.keys(kinds).sort((a,b) => Object.values(kinds).indexOf(kinds[a]) - Object.values(kinds).indexOf(kinds[b])).map(k => `<option value="${k}">${kinds[k][0]}</option>`).join('');
 
 $('cMood').innerHTML = Object.keys(moods).map(k => `<option value="${k}">${moods[k].name}</option>`).join('');
 function fillKeys(){
@@ -2873,38 +2970,48 @@ function fillKeys(){
   $('cKey').value = l.includes(was) ? was : l[0];
 }
 function drawChords(){
-  const m = moods[$('cMood').value], key = $('cKey').value, piano = $('cInst').value === 'piano';
-  $('cTip').textContent = m.minor ? 'Minor keys sound darker.' : 'Major keys sound brighter.';
-  $('cTip').textContent += ' If the song is too high or low for your voice, try a different key.';
-  $('cList').innerHTML = m.list.map((nums,i) => `<button class="prog${i === cPick ? ' on' : ''}" data-prog="${i}" aria-pressed="${i === cPick}"><b>${chordsFor(key, nums).join(' &nbsp; ')}</b><small>Chord numbers in this key: ${nums.join(', ')}</small></button>`).join('');
-  const use = [...new Set(chordsFor(key, m.list[cPick]))];
-  $('cShapes').innerHTML = use.map(c => `<div class="shape">${c}${piano ? pianoPic(c) : guitarPic(c)}</div>`).join('');
-  $('cShapeTip').textContent = piano ? 'Press the colored keys at the same time.' : 'The thick line at the top is the end of the neck. Dots are your fingers. O means play the string open, and X means skip it. A number on the left means start at that fret.';
-  $('cUsed').innerHTML = ['verse','chorus','bridge'].map(p => { const c = chordSet(p); return `<div class="used"><span><b>${p[0].toUpperCase() + p.slice(1)}:</b> ${c ? c.join(' &nbsp; ') : 'none yet'}</span>${c ? `<button class="x" data-cdel="${p}" aria-label="Remove ${p} chords">×</button>` : ''}</div>`; }).join('');
-  const ks = new Set(Object.values(cur.chords).filter(c => c && c.key).map(c => c.key));
-  if(ks.size > 1) $('cUsed').innerHTML += '<p class="small">Your parts are in different keys. That can work, but one key is easier to sing.</p>';
+  if($('cBox') !== document.activeElement) $('cBox').value = cur.chordBox || '';
+  const m = moods[$('cMood').value], key = $('cKey').value, now = readBox(cur.chordBox || '').good.join(' ');
+  $('cTip').textContent = (m.minor ? 'Minor keys sound darker.' : 'Major keys sound brighter.') + ' If the song is too high or too low for your voice, choose a different key.';
+  $('cList').innerHTML = m.list.map((nums,i) => { const l = chordsFor(key, nums), on = l.join(' ') === now; return `<button class="prog${on ? ' on' : ''}" data-prog="${i}" aria-pressed="${on}"><b>${l.join(' &nbsp; ')}</b><small>Chord numbers in this key: ${nums.join(', ')}</small></button>`; }).join('');
+  // the usual three, then every section this song has
+  const was = $('cFor').value, l = Object.keys(setNames);
+  getShape().concat(headed().map(s => s.name)).forEach(n => { n = n.toLowerCase(); if(!l.includes(n)) l.push(n); });
+  $('cFor').innerHTML = l.map(k => `<option value="${esc(k)}">${esc(setName(k))}</option>`).join('');
+  if(l.includes(was)) $('cFor').value = was;
+  const used = Object.keys(cur.chords).filter(chordSet);
+  $('cUsed').innerHTML = used.map(k => `<div class="used"><span><b>${esc(setName(k))}:</b> ${esc(chordSet(k).join('  '))}</span><span><button class="btn" data-cedit="${esc(k)}" aria-label="Change ${esc(setName(k))} chords">Change</button> <button class="x" data-cdel="${esc(k)}" aria-label="Remove ${esc(setName(k))} chords">×</button></span></div>`).join('') || '<p class="small">No chords in this song.</p>';
   $('cPer').value = cur.perLine;
+  drawBox();
 }
+function drawBox(){
+  const {good, bad} = readBox(cur.chordBox || ''), piano = $('cInst').value === 'piano', uniq = [...new Set(good)];
+  $('cBad').textContent = bad.length ? `These are not chords: ${bad.join(', ')}. Start each chord with a letter from A to G.` : '';
+  $('cShapes').innerHTML = uniq.map(c => `<div class="shape">${esc(c)}${(piano ? keysOf(c) && pianoPic(c) : shapeFor(c) && guitarPic(c)) || '<small>No picture for this chord.<br>You can still use it.</small>'}</div>`).join('') || '<p class="small">Add a chord to see how to play it.</p>';
+  $('cShapeTip').textContent = !uniq.length ? '' : piano ? 'Press the colored keys at the same time.' : 'The thick line at the top is the end of the neck. Dots are your fingers. O means play the string open. X means do not play the string. A number on the left is the fret where you start.';
+  $('cPlay').disabled = $('cUse').disabled = $('cBack').disabled = !good.length;
+}
+function setBox(t){ cur.chordBox = t; $('cBox').value = t; $('cMsg').textContent = ''; changed(); drawChords(); }
 function guitarPic(c){
-  const f = frets[c].split(''), nums = f.filter(x => x !== 'x' && x !== '0').map(Number);
+  const f = shapeFor(c), nums = f.filter(x => x > 0);
   const top = Math.max(...nums) > 4 ? Math.min(...nums) : 1;
-  let s = `<svg width="86" height="104" viewBox="0 0 86 104" role="img" aria-label="${c}: ${f.join(' ')}"><g stroke="currentColor" fill="none">`;
+  let s = `<svg width="86" height="104" viewBox="0 0 86 104" role="img" aria-label="${esc(c)}: ${f.map(x => x < 0 ? 'x' : x).join(' ')}"><g stroke="currentColor" fill="none">`;
   for(let i = 0; i < 6; i++) s += `<path d="M${16+i*12} 20V96"/>`;
   for(let i = 0; i < 5; i++) s += `<path d="M16 ${20+i*19}H76"${!i && top === 1 ? ' stroke-width="4"' : ''}/>`;
   s += '</g><g fill="currentColor" font-size="11" text-anchor="middle">';
   if(top > 1) s += `<text x="6" y="34">${top}</text>`;
   f.forEach((x,i) => {
     const px = 16 + i*12;
-    s += x === 'x' ? `<text x="${px}" y="13">X</text>` : x === '0' ? `<text x="${px}" y="13">O</text>` : `<circle cx="${px}" cy="${20 + (x - top + 0.5)*19}" r="5.5"/>`;
+    s += x < 0 ? `<text x="${px}" y="13">X</text>` : !x ? `<text x="${px}" y="13">O</text>` : `<circle cx="${px}" cy="${20 + (x - top + 0.5)*19}" r="5.5"/>`;
   });
   return s + '</g></svg>';
 }
 function pianoPic(c){
-  const on = notesOf(c), white = [0,2,4,5,7,9,11,12,14,16,17,19,21,23], black = [1,3,6,8,10,13,15,18,20,22];
-  let s = `<svg width="170" height="62" viewBox="0 0 170 62" role="img" aria-label="${c}: ${on.map(n => noteName(n, c)).join(' ')}">`;
+  const ks = keysOf(c), on = ks.map(k => k[1]), say = ks.map(k => k[0]).join(' '), white = [0,2,4,5,7,9,11,12,14,16,17,19,21,23], black = [1,3,6,8,10,13,15,18,20,22];
+  let s = `<svg width="170" height="62" viewBox="0 0 170 62" role="img" aria-label="${esc(c)}: ${say}">`;
   white.forEach((n,i) => s += `<rect x="${1+i*12}" y="1" width="12" height="58" stroke="#555" fill="${on.includes(n) ? '#f4b740' : '#fff'}"/>`);
   black.forEach(n => { const i = white.indexOf(n-1); s += `<rect x="${1+i*12+8}" y="1" width="8" height="36" stroke="#555" fill="${on.includes(n) ? '#f4b740' : '#222'}"/>`; });
-  return s + `</svg><small>${on.map(n => noteName(n, c)).join(' ')}</small>`;
+  return s + `</svg><small>${say}</small>`;
 }
 let audio = null, stopAt = 0;
 function playChords(list){
@@ -2914,24 +3021,37 @@ function playChords(list){
   audio.resume();
   if(audio.currentTime < stopAt) return;   // still playing
   const t0 = audio.currentTime + 0.05;
-  list.forEach((c,i) => notesOf(c).concat(rootOf(c) - 12).forEach(n => {
+  list.forEach((c,i) => { const x = readChord(c); (keysOf(c) || []).map(k => k[1]).concat(x.kind === null ? [] : pc(x.bass || x.root) - 12).forEach(n => {
     const o = audio.createOscillator(), g = audio.createGain(), t = t0 + i;
     o.type = 'triangle'; o.frequency.value = 261.63 * Math.pow(2, n/12);
     g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.09, t + 0.02); g.gain.exponentialRampToValueAtTime(0.001, t + 1.1);
     o.connect(g).connect(audio.destination); o.start(t); o.stop(t + 1.2);
-  }));
+  }); });
   stopAt = t0 + list.length;
 }
-$('cMood').addEventListener('change', () => { cPick = 0; fillKeys(); drawChords(); });
-['cKey','cInst'].forEach(id => $(id).addEventListener('change', drawChords));
-$('cList').addEventListener('click', e => { const b = e.target.closest('[data-prog]'); if(b){ cPick = +b.dataset.prog; drawChords(); } });
-$('cPlay').addEventListener('click', () => playChords(chordsFor($('cKey').value, moods[$('cMood').value].list[cPick])));
+$('cMood').addEventListener('change', () => { fillKeys(); drawChords(); });
+$('cKey').addEventListener('change', drawChords);
+$('cInst').addEventListener('change', drawBox);
+$('cList').addEventListener('click', e => { const b = e.target.closest('[data-prog]'); if(b) setBox(chordsFor($('cKey').value, moods[$('cMood').value].list[+b.dataset.prog]).join(' ')); });
+$('cBox').addEventListener('input', () => { cur.chordBox = $('cBox').value; $('cMsg').textContent = ''; changed(); drawChords(); });
+$('cAdd').addEventListener('click', () => {
+  const b = $('cBass').value;
+  setBox(((cur.chordBox || '').trim() + ' ' + $('cRoot').value + $('cType').value + (b && b !== $('cRoot').value ? '/' + b : '')).trim());
+});
+$('cBack').addEventListener('click', () => setBox(readBox(cur.chordBox).good.slice(0, -1).join(' ')));
+$('cPlay').addEventListener('click', () => playChords(readBox(cur.chordBox).good));
 $('cPer').addEventListener('change', () => { cur.perLine = +$('cPer').value; changed(); });
-$('cUsed').addEventListener('click', e => { const p = e.target.dataset.cdel; if(p){ delete cur.chords[p]; changed(); drawChords(); } });
-document.querySelectorAll('[data-use]').forEach(b => b.addEventListener('click', () => {
-  cur.chords[b.dataset.use] = {key:$('cKey').value, nums:moods[$('cMood').value].list[cPick].slice()};
+$('cUse').addEventListener('click', () => {
+  const k = $('cFor').value;
+  cur.chords[k] = {names:readBox(cur.chordBox).good};
   changed(); drawChords();
-}));
+  $('cMsg').textContent = `${setName(k)}: the chords are set.`;
+});
+$('cUsed').addEventListener('click', e => {
+  const d = e.target.dataset;
+  if(d.cdel){ delete cur.chords[d.cdel]; changed(); drawChords(); }
+  else if(d.cedit){ setBox(chordSet(d.cedit).join(' ')); $('cFor').value = d.cedit; $('cBox').focus(); }
+});
 fillKeys();
 
 /* ---------- print page ---------- */
@@ -2939,8 +3059,8 @@ function partFor(name){ return /bridge/i.test(name) ? 'bridge' : /chorus|hook|re
 // [{name, lines:[{t, at:[[spot, chord]]}]}]
 function printParts(){
   const {lines, secs:ss} = parseSong(cur.lyrics), on = $('prChords').checked;
-  return ss.filter(s => s.sung.length).map(s => {
-    const c = on && chordSet(partFor(s.name));
+  return ss.filter(s => s.sung.length || (on && s.head >= 0 && chordsIn(s.name))).map(s => {
+    const c = on && chordsIn(s.name);
     let k = 0;
     return {name:s.head < 0 ? '' : s.name, chords:c, lines:s.sung.map(i => {
       const t = lines[i].trim(), at = [];
@@ -2958,14 +3078,14 @@ function printParts(){
 }
 function drawPrint(){
   const parts = printParts();
-  $('printPage').innerHTML = `<h2>${esc(songLabel(cur))}</h2><p class="by">${esc(cur.artist)}</p>` + (parts.map(p => `<div class="psec"><h3>${esc(p.name)}</h3>` + p.lines.map(l => {
+  $('printPage').innerHTML = `<h2>${esc(songLabel(cur))}</h2><p class="by">${esc(cur.artist)}</p>` + (parts.map(p => `<div class="psec"><h3>${esc(p.name)}</h3>` + (p.lines.length ? '' : `<p class="pl"><b>${esc(p.chords.join('   '))}</b></p>`) + p.lines.map(l => {
     let html = '', last = 0;
-    l.at.forEach(([i,c]) => { html += esc(l.t.slice(last, i)) + `<span><b>${c}</b></span>`; last = i; });
+    l.at.forEach(([i,c]) => { html += esc(l.t.slice(last, i)) + `<span><b>${esc(c)}</b></span>`; last = i; });
     return (l.gap ? '<br>' : '') + `<p class="pl${l.at.length ? ' ch' : ''}">${html}${esc(l.t.slice(last))}</p>`;
   }).join('') + '</div>').join('') || '<p class="small">Your lyric sheet is empty.</p>');
 }
 function printText(){
-  return [songLabel(cur) + (cur.artist ? '\n' + cur.artist : '')].concat(printParts().map(p => (p.name ? p.name + '\n' : '') + p.lines.map(l => {
+  return [songLabel(cur) + (cur.artist ? '\n' + cur.artist : '')].concat(printParts().map(p => (p.name ? p.name + '\n' : '') + (p.lines.length ? '' : p.chords.join('  ')) + p.lines.map(l => {
     let top = '';
     l.at.forEach(([i,c]) => top += (top ? ' '.repeat(Math.max(1, i - top.length)) : '') + c);
     return (l.gap ? '\n' : '') + (top ? top + '\n' : '') + l.t;
@@ -3132,10 +3252,14 @@ Type a word to see its rhymes. Click a rhyme to see the rhymes for that word.
 If a word is missing, add it below **My words**. Also type a word that sounds the same.
 
 # Chord helper | write.chords
-1. Choose a mood and a key.
-2. Click a set of chords.
+You can use any chords.
+1. Type your chords in the box, with a space between them. Example: G D/F# Em7 Cadd9.
+2. To build a chord, choose its letter, type and bass note. Then press **Add this chord**.
 3. Press **Play it** to hear the chords.
-4. Press **Use for verses**, **Use for choruses** or **Use for the bridge**.
+4. Choose a section below **Use these chords for**. Then press **Use**.
+* **Ready-made sets** puts a common set of chords in the box. You can change it.
+* To use different chords in one verse, choose that verse. Example: Verse 3.
+* The kit does not have a picture or a sound for some rare chords. You can still use and print them.
 The print page shows the chords above your words.
 
 # Build backwards | write.backwards
