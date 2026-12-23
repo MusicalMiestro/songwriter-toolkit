@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="stk-version" content="0.16">
+<meta name="stk-version" content="0.17">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Songwriter Tool Kit</title>
 <meta name="claude:search" content="A songwriting workspace for beginners. A guided first song walks from idea to chorus to verses to a finished song. Also has a lyric sheet, Claude chat, Build backwards, a Suggestor that can give notes without writing, idea starters, rhymes, a chord helper for guitar and piano, lyric checks, saved songs and a print page.">
@@ -215,10 +215,17 @@ td.r,th.r{text-align:right;white-space:nowrap}
 .csbar input{width:135px;background:#fff;border-color:var(--pink2);color:var(--pink3)}
 .chip{background:#1f6b52;color:#fff;border:0;border-radius:6px;padding:6px 10px;min-height:36px;font-weight:700;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
 .chip.on,.ch b.on{outline:3px solid #b86e00;outline-offset:1px}
+.csbar label{color:var(--pink3)}
+.csbar select{width:auto;background:#fff;border-color:var(--pink2);color:var(--pink3)}
+.chlook{width:auto}
 #csBox{position:relative;max-height:calc(100vh - 400px);min-height:260px;overflow:auto;padding:0 4px 30px}
 #csBox h3{font-size:15px;margin:14px 0 12px}
 #csBox .pl.ch{padding:0;margin:0;line-height:2.7}
 #csBox .ch b{background:#1f6b52;color:#fff;border-radius:5px;padding:2px 6px;line-height:1.3;bottom:1.5em;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
+#csBox.pics .pl.ch,.pics .pl.ch{line-height:100px;padding-top:38px;margin-bottom:-36px}
+.pics .ch b{text-align:center;line-height:1.2;bottom:1.3em}
+#csBox.pics .ch b{bottom:1.3em}
+.pics .ch b svg{display:block;margin:0 auto}
 #csMark{position:absolute;width:3px;background:#b86e00;border-radius:2px;pointer-events:none}
 .csghost{position:fixed;z-index:50;min-height:0;padding:2px 6px;font-size:14px;line-height:1.3;border-radius:5px;pointer-events:none;opacity:.9;margin:0}
 .writer .heart{max-height:calc(100vh - 190px);overflow-y:auto}
@@ -376,6 +383,7 @@ td.r,th.r{text-align:right;white-space:nowrap}
         <textarea id="notes" spellcheck="true" aria-label="Notes" placeholder="Ideas, titles, lines you might use, the story you want to tell..." hidden></textarea>
         <div id="chordSheet" hidden>
           <p class="small">Drag a chord to a place above the lyrics. Drag it again to move it.</p>
+          <div class="csbar"><label for="csLook" style="margin:0">Show chords as</label><select id="csLook" class="chlook"><option value="letters">Letters (Bbmaj7)</option><option value="symbols">Music symbols (B♭△7)</option><option value="guitar">Guitar pictures</option><option value="piano">Piano pictures</option></select></div>
           <div class="csbar" id="csPal"></div>
           <div class="csbar"><input id="csNew" placeholder="Other chord" aria-label="Other chord" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="btn" id="csAdd">Add</button>
             <button class="btn" data-cs="-1" aria-label="Move chord left">←</button><button class="btn" data-cs="1" aria-label="Move chord right">→</button><button class="btn" data-cs="x">Remove</button><button class="btn" id="csUndo">Undo</button><button class="btn" id="csReset">Reset section</button></div>
@@ -658,7 +666,7 @@ td.r,th.r{text-align:right;white-space:nowrap}
 <section id="v-print">
   <div id="printBtns" style="margin-top:28px">
     <h2>Print or share</h2>
-    <div class="row-btns"><label class="inline" style="margin:0"><input type="checkbox" id="prChords" checked> Show chords</label><button class="btn hot" id="prGo">Save a page to print</button><button class="btn" id="prCopy">Copy the page</button></div>
+    <div class="row-btns"><label class="inline" style="margin:0"><input type="checkbox" id="prChords" checked> Show chords</label><select id="prLook" class="chlook" aria-label="Show chords as"><option value="letters">Letters (Bbmaj7)</option><option value="symbols">Music symbols (B♭△7)</option><option value="guitar">Guitar pictures</option><option value="piano">Piano pictures</option></select><button class="btn hot" id="prGo">Save a page to print</button><button class="btn" id="prCopy">Copy the page</button></div>
     <p class="small" id="prMsg" role="status">Save the page. Then open the file to print it. If you copy the page into a document, use the Courier font. This font keeps the chords above the correct words.</p>
   </div>
   <div class="paper" id="printPage"></div>
@@ -683,7 +691,7 @@ td.r,th.r{text-align:right;white-space:nowrap}
 
 </main>
 
-<footer class="credit"><span>Songwriter Tool Kit, version 0.16 (beta)</span><span>Created by Christopher Rowe</span></footer>
+<footer class="credit"><span>Songwriter Tool Kit, version 0.17 (beta)</span><span>Created by Christopher Rowe</span></footer>
 
 <script>
 {
@@ -749,7 +757,7 @@ function newId(){ return 's' + Date.now().toString(36) + Math.random().toString(
 function blankSong(){
   return {id:newId(), artist:'', album:'', title:'Untitled song', lyrics:'', notes:'',
     bpm:120, beats:4, unit:4, feel:1, target:'3:00', chat:[], heart:{}, checks:{}, versions:[], scenes:[], locked:[], back:{}, howSung:'', rhyme:{},
-    chords:{}, chordBox:'', placed:{}, perLine:1, at:'', shape:null, drafts:{},   // these three belong to the guide
+    chords:{}, chordBox:'', placed:{}, chordLook:'letters', perLine:1, at:'', shape:null, drafts:{},   // these three belong to the guide
     saved:0, edited:Date.now()};
 }
 
@@ -950,7 +958,7 @@ async function connectAccount(){
 $('pickSong').addEventListener('change', () => { if(dirty) saveLocal(); openSong($('pickSong').value); });
 $('newSong').addEventListener('click', () => {
   const s = blankSong();
-  if(cur){ s.artist = cur.artist; s.album = cur.album; }
+  if(cur){ s.artist = cur.artist; s.album = cur.album; s.chordLook = cur.chordLook; }
   songs[s.id] = s; openSong(s.id); show('guide');
 });
 $('saveSong').addEventListener('click', saveSong);
@@ -2930,6 +2938,22 @@ function keysOf(c){
   return out;
 }
 function cleanChord(c){ c = c.replace(/♯/g,'#').replace(/♭/g,'b'); return c[0].toUpperCase() + c.slice(1).replace(/\/[a-g]/, y => y.toUpperCase()); }
+// the way musicians write them: B♭△7, F♯°, Dø7
+const signs = {maj7:'△7', maj9:'△9', dim:'°', dim7:'°7', m7b5:'ø7', aug:'+', mmaj7:'m△7'};
+const sharpFlat = t => t.replace(/#/g, '♯').replace(/b/g, '♭');
+function chordName(c){
+  const x = cur.chordLook === 'symbols' && readChord(c);
+  if(!x) return c;
+  const k = x.kind !== null ? x.kind : c.slice(x.root.length).split('/')[0];
+  return sharpFlat(x.root) + (signs[k] || sharpFlat(k)) + (x.bass ? '/' + sharpFlat(x.bass) : '');
+}
+const picsOn = () => /guitar|piano/.test(cur.chordLook);
+// a small picture to go above the words
+function chordPic(c){
+  if(cur.chordLook === 'guitar') return shapeFor(c) ? guitarPic(c).replace('width="86" height="104"', 'width="46" height="56"') : '';
+  if(cur.chordLook === 'piano') return keysOf(c) ? pianoPic(c).replace(/<small>.*/, '').replace('width="170" height="62"', 'width="78" height="28"') : '';
+  return '';
+}
 function readBox(t){
   const good = [], bad = [];
   t.split(/[\s,|]+/).filter(x => x && x !== '-').forEach(x => { const c = cleanChord(x); readChord(c) ? good.push(c) : bad.push(x); });
@@ -3003,7 +3027,7 @@ function drawChords(){
   $('cFor').innerHTML = l.map(k => `<option value="${esc(k)}">${esc(setName(k))}</option>`).join('');
   if(l.includes(was)) $('cFor').value = was;
   const used = Object.keys(cur.chords).filter(chordSet);
-  $('cUsed').innerHTML = used.map(k => `<div class="used"><span><b>${esc(setName(k))}:</b> ${esc(chordSet(k).join('  '))}</span><span><button class="btn" data-cedit="${esc(k)}" aria-label="Change ${esc(setName(k))} chords">Change</button> <button class="x" data-cdel="${esc(k)}" aria-label="Remove ${esc(setName(k))} chords">×</button></span></div>`).join('') || '<p class="small">No chords in this song.</p>';
+  $('cUsed').innerHTML = used.map(k => `<div class="used"><span><b>${esc(setName(k))}:</b> ${esc(chordSet(k).map(chordName).join('  '))}</span><span><button class="btn" data-cedit="${esc(k)}" aria-label="Change ${esc(setName(k))} chords">Change</button> <button class="x" data-cdel="${esc(k)}" aria-label="Remove ${esc(setName(k))} chords">×</button></span></div>`).join('') || '<p class="small">No chords in this song.</p>';
   $('cPer').value = cur.perLine;
   drawBox();
   if(!$('chordSheet').hidden) drawSheet();
@@ -3011,7 +3035,7 @@ function drawChords(){
 function drawBox(){
   const {good, bad} = readBox(cur.chordBox || ''), piano = $('cInst').value === 'piano', uniq = [...new Set(good)];
   $('cBad').textContent = bad.length ? `These are not chords: ${bad.join(', ')}. Start each chord with a letter from A to G.` : '';
-  $('cShapes').innerHTML = uniq.map(c => `<div class="shape">${esc(c)}${(piano ? keysOf(c) && pianoPic(c) : shapeFor(c) && guitarPic(c)) || '<small>No picture for this chord.<br>You can still use it.</small>'}</div>`).join('') || '<p class="small">Add a chord to see how to play it.</p>';
+  $('cShapes').innerHTML = uniq.map(c => `<div class="shape">${esc(chordName(c))}${(piano ? keysOf(c) && pianoPic(c) : shapeFor(c) && guitarPic(c)) || '<small>No picture for this chord.<br>You can still use it.</small>'}</div>`).join('') || '<p class="small">Add a chord to see how to play it.</p>';
   $('cShapeTip').textContent = !uniq.length ? '' : piano ? 'Press the colored keys at the same time.' : 'The thick line at the top is the end of the neck. Dots are your fingers. O means play the string open. X means do not play the string. A number on the left is the fret where you start.';
   $('cPlay').disabled = $('cUse').disabled = $('cBack').disabled = !good.length;
 }
@@ -3138,23 +3162,40 @@ function printParts(on = $('prChords').checked){
 function lineHtml(l, tag){
   const t = l.t.padEnd(Math.max(0, ...l.at.map(a => a[0])), '\u00a0');
   let html = '', last = 0;
-  l.at.forEach(([i,c],k) => { html += esc(t.slice(last, i)) + `<span><b${tag ? tag(k, c) : ''}>${esc(c)}</b></span>`; last = i; });
+  l.at.forEach(([i,c],k) => { html += esc(t.slice(last, i)) + `<span><b${tag ? tag(k, c) : ''}>${esc(chordName(c))}${chordPic(c)}</b></span>`; last = i; });
   return html + esc(t.slice(last));
+}
+// push chords apart if they'd cover each other
+function spread(box){
+  const edge = box.getBoundingClientRect().right - 6;
+  box.querySelectorAll('.pl.ch').forEach(p => {
+    let last = null;
+    p.querySelectorAll('b').forEach(b => {
+      b.style.marginLeft = '';
+      let r = b.getBoundingClientRect();
+      if(r.right > edge){ b.style.marginLeft = Math.floor(edge - r.right) + 'px'; r = b.getBoundingClientRect(); }
+      if(last && Math.abs(last.bottom - r.bottom) < 12 && r.left < last.right + 3){ b.style.marginLeft = Math.ceil((parseFloat(b.style.marginLeft) || 0) + last.right + 3 - r.left) + 'px'; r = b.getBoundingClientRect(); }
+      last = r;
+    });
+  });
 }
 function drawPrint(){
   const parts = printParts();
-  $('printPage').innerHTML = `<h2>${esc(songLabel(cur))}</h2><p class="by">${esc(cur.artist)}</p>` + (parts.map(p => `<div class="psec"><h3>${esc(p.name)}</h3>` + (p.lines.length ? '' : `<p class="pl"><b>${esc(p.chords.join('   '))}</b></p>`) + p.lines.map(l => (l.gap ? '<br>' : '') + `<p class="pl${l.at.length ? ' ch' : ''}">${lineHtml(l)}</p>`).join('') + '</div>').join('') || '<p class="small">Your lyric sheet is empty.</p>');
+  $('printPage').innerHTML = `<h2>${esc(songLabel(cur))}</h2><p class="by">${esc(cur.artist)}</p>` + (parts.map(p => `<div class="psec"><h3>${esc(p.name)}</h3>` + (p.lines.length ? '' : `<p class="pl"><b>${esc(p.chords.map(chordName).join('   '))}</b></p>`) + p.lines.map(l => (l.gap ? '<br>' : '') + `<p class="pl${l.at.length ? ' ch' : ''}">${lineHtml(l)}</p>`).join('') + '</div>').join('') || '<p class="small">Your lyric sheet is empty.</p>');
+  $('printPage').classList.toggle('pics', picsOn()); $('prLook').value = cur.chordLook;
+  spread($('printPage'));
 }
 function printText(){
-  return [songLabel(cur) + (cur.artist ? '\n' + cur.artist : '')].concat(printParts().map(p => (p.name ? p.name + '\n' : '') + (p.lines.length ? '' : p.chords.join('  ')) + p.lines.map(l => {
+  return [songLabel(cur) + (cur.artist ? '\n' + cur.artist : '')].concat(printParts().map(p => (p.name ? p.name + '\n' : '') + (p.lines.length ? '' : p.chords.map(chordName).join('  ')) + p.lines.map(l => {
     let top = '';
-    l.at.forEach(([i,c]) => top += (top ? ' '.repeat(Math.max(1, i - top.length)) : '') + c);
+    l.at.forEach(([i,c]) => top += (top ? ' '.repeat(Math.max(1, i - top.length)) : ' '.repeat(i)) + chordName(c));
     return (l.gap ? '\n' : '') + (top ? top + '\n' : '') + l.t;
   }).join('\n'))).join('\n\n');
 }
 $('prChords').addEventListener('change', drawPrint);
+document.querySelectorAll('.chlook').forEach(x => x.addEventListener('change', () => { cur.chordLook = x.value; changed(); drawChords(); if(x.id === 'csLook') drawSheet(); else drawPrint(); }));
 // Claude blocks window.print, so save a small file that prints itself when it's opened
-const printCss = 'body{font:16px/1.4 sans-serif;margin:30px}h3{margin:18px 0 4px}.by{margin:2px 0 14px}.pl{margin:0 0 4px}.pl.ch{padding-top:1.3em;line-height:1.5}.ch span{position:relative}.ch b{position:absolute;left:0;bottom:1.35em;font-size:14px;white-space:nowrap}.psec{break-inside:avoid}';
+const printCss = 'body{font:16px/1.4 sans-serif;margin:30px}h3{margin:18px 0 4px}.by{margin:2px 0 14px}.pl{margin:0 0 4px}.pl.ch{padding-top:1.3em;line-height:1.5}.ch span{position:relative}.ch b{position:absolute;left:0;bottom:1.35em;font-size:14px;white-space:nowrap}.psec{break-inside:avoid}.pics .pl.ch{line-height:100px;padding-top:38px;margin-bottom:-36px}.pics .ch b{text-align:center;line-height:1.2;bottom:1.3em}.pics .ch b svg{display:block;margin:0 auto}';
 $('prGo').addEventListener('click', async () => {
   drawPrint();
   const say = t => $('prMsg').textContent = t;
@@ -3162,7 +3203,7 @@ $('prGo').addEventListener('click', async () => {
     const dl = window.claude && claude.use ? await claude.use('downloads') : null;
     if(!dl){ say("Saving a file doesn't work here. Use Copy the page and paste it into a document."); return; }
     const name = songLabel(cur).replace(/[^\w ]+/g, '').trim() || 'my song';
-    await dl.save({filename:name + '.html', data:`<!DOCTYPE html><html><head><meta charset="utf-8"><title>${esc(songLabel(cur))}</title><style>${printCss}</style></head><body onload="print()">${$('printPage').innerHTML}</body></html>`});
+    await dl.save({filename:name + '.html', data:`<!DOCTYPE html><html><head><meta charset="utf-8"><title>${esc(songLabel(cur))}</title><style>${printCss}</style></head><body onload="print()"${picsOn() ? ' class="pics"' : ''}>${$('printPage').innerHTML}</body></html>`});
     say('The page is saved. Open the file to print it.');
   }catch(e){ say("The file didn't save. Try again, or use Copy the page."); }
 });
@@ -3183,8 +3224,10 @@ function drawSheet(){
   const at = csSel && csParts[csSel.p] && csParts[csSel.p].lines[csSel.n];
   if(!at || !at.at[csSel.k]) csSel = null;
   const pal = csChords();
-  $('csPal').innerHTML = pal.map(c => `<button class="chip${c === csArm ? ' on' : ''}" data-new="${esc(c)}">${esc(c)}</button>`).join('') || '<span class="small">Type a chord in the box and press Add.</span>';
-  $('csBox').innerHTML = csParts.map((p,pi) => `<h3>${esc(p.name)}</h3>` + p.lines.map((l,n) => (l.gap ? '<br>' : '') + `<p class="pl ch" data-p="${pi}" data-n="${n}">${lineHtml(l, (k,c) => ` role="button" tabindex="0" data-k="${k}" aria-label="${esc(c)}, line ${n+1}"${csSel && csSel.p === pi && csSel.n === n && csSel.k === k ? ' class="on"' : ''}`)}</p>`).join('')).join('') || '<p class="small">Your lyric sheet is empty.</p>';
+  $('csPal').innerHTML = pal.map(c => `<button class="chip${c === csArm ? ' on' : ''}" data-new="${esc(c)}">${esc(chordName(c))}</button>`).join('') || '<span class="small">Type a chord in the box and press Add.</span>';
+  $('csBox').innerHTML = csParts.map((p,pi) => `<h3>${esc(p.name)}</h3>` + p.lines.map((l,n) => (l.gap ? '<br>' : '') + `<p class="pl ch" data-p="${pi}" data-n="${n}">${lineHtml(l, (k,c) => ` role="button" tabindex="0" data-k="${k}" data-c="${esc(c)}" aria-label="${esc(c)}, line ${n+1}"${csSel && csSel.p === pi && csSel.n === n && csSel.k === k ? ' class="on"' : ''}`)}</p>`).join('')).join('') || '<p class="small">Your lyric sheet is empty.</p>';
+  $('csBox').classList.toggle('pics', picsOn()); $('csLook').value = cur.chordLook;
+  spread($('csBox'));
   document.querySelectorAll('[data-cs]').forEach(b => b.disabled = !csSel);
   $('csReset').disabled = !csSel || !cur.placed[csParts[csSel.p].key];
   $('csUndo').disabled = !csOld.length;
@@ -3249,7 +3292,7 @@ function csRemove(){
 function csSpots(){
   const box = $('csBox'), b = box.getBoundingClientRect(), out = [], r = document.createRange();
   box.querySelectorAll('.pl').forEach(el => {
-    const p = +el.dataset.p, n = +el.dataset.n, w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, x => x.parentNode.tagName === 'B' ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT);
+    const p = +el.dataset.p, n = +el.dataset.n, w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, x => x.parentNode.closest('b') ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT);
     let i = 0, prev = ' ', q = null;
     while(w.nextNode()) for(let k = 0; k < w.currentNode.length; k++){
       r.setStart(w.currentNode, k); r.setEnd(w.currentNode, k+1);
@@ -3269,7 +3312,7 @@ function csNear(list, x, y){
   x += box.scrollLeft - b.left; y += box.scrollTop - b.top;
   let best = null, d = 1e9;
   list.forEach(s => {
-    const dy = y < s.y - 26 ? s.y - 26 - y : y > s.y + s.h ? y - s.y - s.h : 0;
+    const up = picsOn() ? 78 : 26, dy = y < s.y - up ? s.y - up - y : y > s.y + s.h ? y - s.y - s.h : 0;
     const v = dy*8 + Math.max(0, Math.abs(x - s.x) - (s.word ? 5 : 0));   // sticks to the start of a word a little
     if(v < d){ d = v; best = s; }
   });
@@ -3280,14 +3323,14 @@ function csStart(e){
   if(!el || e.button) return;
   const line = el.closest('.pl'), q = el.getBoundingClientRect();
   const from = line ? {p:+line.dataset.p, n:+line.dataset.n, k:+el.dataset.k} : null;
-  csDrag = {c:el.textContent, from, el, x:e.clientX, y:e.clientY, dx:Math.min(e.clientX - q.left, 30), dy:e.pointerType === 'mouse' ? 26 : 48, id:e.pointerId};
+  csDrag = {c:el.dataset.new || el.dataset.c, from, el, x:e.clientX, y:e.clientY, dx:Math.min(e.clientX - q.left, 30), dy:e.pointerType === 'mouse' ? 26 : 48, id:e.pointerId};
   if(e.pointerType === 'mouse') e.preventDefault();
 }
 function csGo(e){
   const d = csDrag; if(!d || e.pointerId !== d.id) return;
   if(!d.ghost){
     if(Math.hypot(e.clientX - d.x, e.clientY - d.y) < 5) return;
-    d.ghost = document.createElement('div'); d.ghost.className = 'chip csghost'; d.ghost.textContent = d.c; document.body.append(d.ghost);
+    d.ghost = document.createElement('div'); d.ghost.className = 'chip csghost'; d.ghost.textContent = chordName(d.c); document.body.append(d.ghost);
     d.mark = document.createElement('div'); d.mark.id = 'csMark'; $('csBox').append(d.mark);
     d.spots = csSpots(); d.el.style.opacity = .35;
     d.roll = setInterval(() => {   // scroll when the chord is held near the edge
@@ -3309,7 +3352,7 @@ function csEnd(e){
   if(!d.ghost){
     if(e.type === 'pointercancel') return;
     if(d.from){ csSel = d.from; csArm = ''; $('csMsg').textContent = 'Use the arrows to move this chord one letter at a time.'; }
-    else { csArm = csArm === d.c ? '' : d.c; csSel = null; $('csMsg').textContent = csArm ? `Now click the word where ${csArm} goes.` : ''; }
+    else { csArm = csArm === d.c ? '' : d.c; csSel = null; $('csMsg').textContent = csArm ? `Now click the word where ${chordName(csArm)} goes.` : ''; }
     drawSheet(); csFocus(); d.tap = true; return;
   }
   clearInterval(d.roll); d.ghost.remove(); d.mark.remove(); d.el.style.opacity = '';
@@ -3513,6 +3556,7 @@ The print page shows the chords above your words.
 3. To move a chord, drag it along the line or to a different line.
 4. To move it one letter, click the chord. Then press ← or →.
 5. To delete it, click the chord. Then press **Remove**.
+* **Show chords as** changes how the chords look. Choose letters, music symbols, guitar pictures or piano pictures. The print page uses the same choice.
 * If a chord is not in the list, type it in the **Other chord** box and press **Add**.
 * You can also click a chord and then click a word.
 * If you make a mistake, press **Undo**.
@@ -3549,7 +3593,7 @@ Type the speed of your song in BPM. The kit uses this number to calculate the le
 
 # Print or share | check.print
 1. Open **Check and print**. Then go to **Print or share**.
-2. Select or clear **Show chords**.
+2. Select or clear **Show chords**. Then choose letters, music symbols or pictures.
 3. Press **Save a page to print**.
 4. Open the file and print it.
 * To put the song in a document, press **Copy the page**. Then paste it.

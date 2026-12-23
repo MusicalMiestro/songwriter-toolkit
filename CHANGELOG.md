@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.17
+- Show chords as letters, music symbols, guitar pictures or piano pictures, on the Chord sheet and the print page
+
 ## 0.16
 - New Chord sheet: drag chords to any spot above the lyrics and slide them along the line
 - Chords stay with their words when you change a line, and the print page uses the same spots
