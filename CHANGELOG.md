@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.20
+- Play, pause, stop, back and forward buttons on the Chord sheet
+- It plays the chords in song order at the song's speed, and lights up the line and the chord
+- Strum marks (////) next to each chord, on the Chord sheet and the printed page. Playback strums to match
+- Sections with chords but no words, like an instrumental, now show on the Chord sheet
+
 ## 0.19
 - When you add a section, its name goes on the lyric sheet in [square brackets]
 - Moving a section in the plan moves its words too
