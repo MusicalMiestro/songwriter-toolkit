@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.19
+- When you add a section, its name goes on the lyric sheet in [square brackets]
+- Moving a section in the plan moves its words too
+- Sections with no words stay off the printed page
+
 ## 0.18
 - The plan starts empty. Pick a section and press Add, in any order. Ready-made plans are still there in a dropdown if you want one
 - Add as many intros, verses, pre-choruses, choruses, bridges and outros as you want

@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="stk-version" content="0.18">
+<meta name="stk-version" content="0.19">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Songwriter Tool Kit</title>
 <meta name="claude:search" content="A songwriting workspace for beginners. A guided first song walks from idea to chorus to verses to a finished song. Also has a lyric sheet, Claude chat, Build backwards, a Suggestor that can give notes without writing, idea starters, rhymes, a chord helper for guitar and piano, lyric checks, saved songs and a print page.">
@@ -692,7 +692,7 @@ td.r,th.r{text-align:right;white-space:nowrap}
 
 </main>
 
-<footer class="credit"><span>Songwriter Tool Kit, version 0.18 (beta)</span><span>Created by Christopher Rowe</span></footer>
+<footer class="credit"><span>Songwriter Tool Kit, version 0.19 (beta)</span><span>Created by Christopher Rowe</span></footer>
 
 <script>
 {
@@ -1274,6 +1274,9 @@ function parseSong(text){
   return {lines, secs:out};
 }
 
+// section names alone don't count
+const noLyrics = () => !parseSong(cur.lyrics).secs.some(s => s.sung.length);
+
 // "Verse 1:" or "(Chorus)" with no square brackets. looks like a section but the kit can't tell
 function bareNames(text){
   const out = [];
@@ -1328,7 +1331,7 @@ function drawSuggest(){
   $('zoomOut').hidden = !zoomed;
   $('sgPick').hidden = sgScope === 'song';
   let html = '';
-  if(!cur.lyrics.trim()) html = '<p class="small">Nothing on your lyric sheet yet. Write a few lines first, or start with the Guide.</p>';
+  if(noLyrics()) html = '<p class="small">Nothing on your lyric sheet yet. Write a few lines first, or start with the Guide.</p>';
   ss.forEach((s,i) => {
     if(zoomed && i !== sgSel.sec) return;
     const picked = sgScope !== 'song' && sgSel.sec === i;
@@ -1439,7 +1442,7 @@ const modeInfo = {
 let sgMode = 'notes';
 function modeNow(){ return sgMode === 'add' && sgScope !== 'song' ? 'light' : sgMode; }
 function modeUI(){
-  const m = modeNow(), empty = !cur.lyrics.trim();
+  const m = modeNow(), empty = noLyrics();
   [...$('sgMode').options].forEach(o => o.disabled = sgScope !== 'song' && o.value === 'add');
   $('sgMode').value = m;
   $('sgModeInfo').textContent = empty ? 'Your sheet is empty. Write a few lines first, or start with the Guide.' : modeInfo[m];
@@ -1557,7 +1560,7 @@ async function suggest(refresh){
   const t = sgTargetText();
   if(!t){ $('sgTarget').textContent = sgScope === 'section' ? 'Pick a section first.' : 'Pick a section and at least one line first.'; return; }
   if(t.kind !== 'song' && isLocked(t.name)){ $('sgTarget').textContent = t.name + ' is locked. Unlock it on Build backwards if you want to change it.'; return; }
-  if(!cur.lyrics.trim()){ $('sgTarget').textContent = 'Write a few lines first. The Guide can help you start.'; return; }
+  if(noLyrics()){ $('sgTarget').textContent = 'Write a few lines first. The Guide can help you start.'; return; }
   const mode = modeNow(), song = cur, sheetWas = cur.lyrics;
   const key = sgScope + '|' + mode + '|' + t.text;
   if(key !== sgKey){ sgHistory = []; sgKey = key; }
@@ -1746,7 +1749,7 @@ function feelCheck(){
   if(chorusN >= 2 && !after2.some(n => /bridge|break|instrumental|solo|drop|interlude|verse 3/i.test(n))) say('', 'Nothing new happens after the second chorus. Add a bridge, breakdown, instrumental or a different third verse.');
   if(chorusN > 4) say('', `The chorus shows up ${chorusN} times. More than about 3 can feel padded.`);
   if(t > 270) say('', `The song runs about ${fmt(t)}. That's long for a first song. Look for a section that repeats a job and cut it.`);
-  if(!cur.lyrics.trim()){ out.length = 0; out.push({c:'', t:'Your lyric sheet is empty. Write something first, then come back.'}); }
+  if(noLyrics()){ out.length = 0; out.push({c:'', t:'Your lyric sheet is empty. Write something first, then come back.'}); }
   if(!out.length) out.push({c:'good', t:'No feel problems found. Now check the list below and trust your ears.'});
   $('fcheck').innerHTML = out.map(o => `<div class="flag ${o.c}">${esc(o.t)}</div>`).join('');
   $('humanChecks').innerHTML = humanList.map(([k,txt]) => `<label><input type="checkbox" data-hc="${k}"${cur.checks[k] ? ' checked' : ''}> ${esc(txt)}</label>`).join('');
@@ -2499,6 +2502,22 @@ function secRank(n){
   if(/^outro|^instrumental outro/.test(n)) return 100;
   return n === 'end' || /^hard stop/.test(n) ? 110 : -1;
 }
+// right after whatever comes before it in the plan, or right before the next one
+function putAt(lines, ss, plan, at, words){
+  const find = j => {
+    const low = plan[j].toLowerCase(), nth = plan.slice(0, j+1).filter(n => n.toLowerCase() === low).length;
+    return ss.filter(s => s.head >= 0 && s.name.toLowerCase() === low)[nth-1];
+  };
+  for(let j = at - 1; j >= 0; j--){
+    const s = find(j);
+    if(s){ lines.splice(s.end, 0, '', `[${plan[at]}]`, ...words); return true; }
+  }
+  for(let j = at + 1; j < plan.length; j++){
+    const s = find(j);
+    if(s){ lines.splice(s.head, 0, `[${plan[at]}]`, ...words, ''); return true; }
+  }
+  return false;
+}
 function putSection(name, words){
   const {lines, secs:ss} = parseSong(cur.lyrics);
   const same = ss.filter(s => s.head >= 0 && s.name.toLowerCase() === name.toLowerCase());
@@ -2511,18 +2530,8 @@ function putSection(name, words){
     });
     return lines.join('\n');
   }
-  // go right after whatever comes before it in the plan
   const plan = getShape(), at = plan.findIndex(n => n.toLowerCase() === name.toLowerCase());
-  for(let j = at - 1; j >= 0; j--){
-    const low = plan[j].toLowerCase(), nth = plan.slice(0, j+1).filter(n => n.toLowerCase() === low).length;
-    const s = ss.filter(s => s.head >= 0 && s.name.toLowerCase() === low)[nth-1];
-    if(s){ lines.splice(s.end, 0, '', `[${name}]`, ...words); return lines.join('\n'); }
-  }
-  // or right before the next one
-  if(at >= 0) for(const n of plan.slice(at + 1)){
-    const s = ss.find(s => s.head >= 0 && s.name.toLowerCase() === n.toLowerCase());
-    if(s){ lines.splice(s.head, 0, `[${name}]`, ...words, ''); return lines.join('\n'); }
-  }
+  if(at >= 0 && putAt(lines, ss, plan, at, words)) return lines.join('\n');
   const r = secRank(name);
   const next = r < 0 ? null : ss.find(s => s.head >= 0 && secRank(s.name) > r);
   if(next){ lines.splice(next.head, 0, `[${name}]`, ...words, ''); return lines.join('\n'); }
@@ -2626,7 +2635,7 @@ const guide = [
     fields:[['hook','Your title','']],
     ask:{btn:'Give me 5 titles to pick from', kind:'pick', job:'Give 5 titles of 2 to 6 words, built from their own details. Make them really different from each other.'}},
   {name:'Plan', title:'Plan the sections',
-    lesson:'Make your own plan. Choose a section. Then press Add. Use any sections, in any order, as many times as you want. You can change the plan at any time. If you do not want sections, write directly on the lyric sheet.', eg:''},
+    lesson:'Make your own plan. Choose a section. Then press Add. The section name goes on the lyric sheet in [square brackets]. Write your words below it. Use any sections, in any order, as many times as you want. You can change the plan at any time. If you do not want sections, write directly on the lyric sheet.', eg:''},
   {name:'Finish', title:'Complete the song'}
 ];
 // one of these for each part in the plan
@@ -2727,14 +2736,14 @@ function stepNow(list){
 function goStep(n){ const l = steps(); cur.at = l[Math.max(0, Math.min(l.length-1, n))].name; changed(); drawGuide(); }
 function goPart(name){ cur.at = name; changed(); drawGuide(); }
 
-const linesOf = name => { const x = parseSong(cur.lyrics), s = x.secs.find(s => s.head >= 0 && s.name.toLowerCase() === name.toLowerCase()); return s ? s.sung.map(i => x.lines[i]).join('\n') : ''; };
+const linesOf = name => { const x = parseSong(cur.lyrics), all = x.secs.filter(s => s.head >= 0 && same(s.name, name)), s = all.find(s => s.sung.length); return s ? s.sung.map(i => x.lines[i]).join('\n') : ''; };
 const stepDone = s => s.sec ? !!linesOf(s.sec) : s.fields ? !!(cur.heart[s.fields[0][0]] || '').trim() : false;
 let gBusy = false;
 
 // same part on the sheet twice with different words, so one box can't stand for both
 function mixed(name){
   const x = parseSong(cur.lyrics);
-  return new Set(x.secs.filter(s => s.head >= 0 && same(s.name, name)).map(s => s.sung.map(i => x.lines[i].trim()).join('\n'))).size > 1;
+  return new Set(x.secs.filter(s => s.head >= 0 && s.sung.length && same(s.name, name)).map(s => s.sung.map(i => x.lines[i].trim()).join('\n'))).size > 1;
 }
 function drawGuide(){
   const list = steps(), at = stepNow(list), s = list[at];
@@ -2774,7 +2783,7 @@ function finishHtml(){
   const go = left.map(s => `<button class="btn" data-go="${esc(s.name)}">${esc(s.name)}</button>`).join('');
   const more = '<div class="row-btns"><button class="btn" data-go="Plan">Change the plan</button></div>';
   if(!parts.length && !cur.lyrics.trim()) return `<p>The lyric sheet is empty. Add a section, or write on the lyric sheet.</p>${more}`;
-  if(left.length === parts.length && !cur.lyrics.trim()) return `<p>The lyric sheet is empty. Choose a section to write first.</p><div class="row-btns">${go}</div>${more}`;
+  if(left.length === parts.length && noLyrics()) return `<p>No words are on the lyric sheet. Choose a section to write first.</p><div class="row-btns">${go}</div>${more}`;
   return (left.length ? `<p>These sections are not written. Write them now, or continue without them.</p><div class="row-btns">${go}</div>` : parts.length ? '<p>All the sections are written.</p>' : '') +
     `<p><b>Your plan:</b> ${getShape().map(esc).join(', ') || 'No sections'}</p>${more}
     <ol>${getShape().length ? '<li><button class="btn" id="gOrder">Arrange the lyric sheet</button></li>' : ''}
@@ -2808,6 +2817,7 @@ function layOut(){
     return b ? head + '\n' + b : head;
   })).join('\n\n');
 
+  shape.forEach(n => { if(!noWords(n) && !linesOf(n) && !skipped.includes(n)) skipped.push(n); });
   const note = (skipped.length ? ` Not written: ${skipped.map(now).join(', ')}.` : '') + (extra.length ? ` Not in the plan, moved to the end: ${extra.map(s => now(s.name)).join(', ')}.` : '');
   if(next === cur.lyrics.trim()) return "The lyric sheet is already in this order." + note;
   snapshot('Before putting it in order', true);
@@ -2834,8 +2844,8 @@ $('gFields').addEventListener('input', e => {
 });
 function addNew(kind){
   const l = getShape(), next = withNew(l, kind), name = next[next.length-1];
-  cur.shape = next; goPart(name);
-  $('gMsg').textContent = name + ' is in your plan. Write it here.';
+  cur.shape = next; addHeads(); goPart(name);
+  $('gMsg').textContent = `[${name}] is on the lyric sheet. Write it here or on the sheet.`;
 }
 // give one repeat its own words. it starts with the words it has now
 function makeDiff(i){
@@ -2847,7 +2857,7 @@ function makeDiff(i){
   }
   else if(linesOf(was)) cur.drafts[name] = linesOf(was);
   copySpots(was, name);
-  l[i] = name; cur.shape = l; goPart(name);
+  l[i] = name; cur.shape = l; addHeads(); goPart(name);
   $('gMsg').textContent = `${name} starts with the words of ${was}. Change them here.`;
 }
 function renameHead(sec, name){
@@ -2859,7 +2869,7 @@ function copySpots(a, b){ const p = cur.placed[a.toLowerCase()]; if(p) cur.place
 // the sheet has two choruses with different words and the same name, so number them
 function splitUp(name){
   const {lines} = parseSong(cur.lyrics), text = s => s.sung.map(i => lines[i].trim()).join('\n');
-  const l = getShape().slice(), ss = headed().filter(s => same(s.name, name)), spot = l.map((n,i) => same(n, name) ? i : -1).filter(i => i >= 0);
+  const l = getShape().slice(), ss = headed().filter(s => same(s.name, name) && s.sung.length), spot = l.map((n,i) => same(n, name) ? i : -1).filter(i => i >= 0);
   const got = {[text(ss[0])]:name};
   snapshot('Before the sections got numbers', true);
   ss.forEach((s,i) => {
@@ -2873,7 +2883,44 @@ function splitUp(name){
   changed(); drawGuide();
   $('gMsg').textContent = 'Each version now has its own name and step.';
 }
-function setShape(l){ if(!shapes.some(x => x[1].join() === l.join())) oldPlan = null; cur.shape = l; changed(); drawGuide(); }
+// put a [name] on the sheet for everything in the plan. a repeat gets the words too
+function addHeads(){
+  const plan = getShape();
+  plan.forEach((n,i) => {
+    const {lines, secs} = parseSong(cur.lyrics), on = secs.filter(s => s.head >= 0 && same(s.name, n));
+    if(on.length >= plan.slice(0, i+1).filter(x => same(x, n)).length) return;
+    const from = on.find(s => s.sung.length), words = from ? lines.slice(from.head + 1, from.end) : [];
+    if(!putAt(lines, secs, plan, i, words)){
+      while(lines.length && !lines[lines.length-1].trim()) lines.pop();
+      lines.push(...(lines.length ? [''] : []), `[${n}]`, ...words);
+    }
+    setLyrics(lines.join('\n'));
+  });
+}
+// take a section off the sheet, but only if no words go with it
+function dropHead(name, nth){
+  const {lines, secs} = parseSong(cur.lyrics), all = secs.filter(s => s.head >= 0 && same(s.name, name)), sec = all[nth];
+  const body = s => lines.slice(s.head, s.end).map(x => x.trim()).filter(Boolean).join('\n');
+  if(!sec || (sec.end > sec.head + 1 && !all.some(s => s !== sec && body(s) === body(sec)))) return;
+  lines.splice(sec.head, sec.end - sec.head);
+  while(sec.head < lines.length && !lines[sec.head].trim()) lines.splice(sec.head, 1);
+  setLyrics(lines.join('\n').replace(/\s+$/, ''));
+}
+const nthOf = (l, i) => l.slice(0, i).filter(n => same(n, l[i])).length;
+// swap two that are next to each other, if the sheet is in the same order as the plan
+function swapHeads(plan, i){
+  const {lines} = parseSong(cur.lyrics), ss = headed(), a = ss[i], b = ss[i+1];
+  if(ss.length !== plan.length || ss.some((s,k) => !same(s.name, plan[k]))) return false;
+  setLyrics([...lines.slice(0, a.head), ...lines.slice(b.head, b.end), ...lines.slice(a.end, b.head), ...lines.slice(a.head, a.end), ...lines.slice(b.end)].join('\n'));
+  return true;
+}
+function swapPlan(l){
+  const was = getShape();
+  // the last ones go first, so the numbers in front of them don't change
+  for(let i = was.length - 1; i >= 0; i--) if(l.filter(n => same(n, was[i])).length <= nthOf(was, i)) dropHead(was[i], nthOf(was, i));
+  setShape(l);
+}
+function setShape(l){ if(!shapes.some(x => x[1].join() === l.join())) oldPlan = null; cur.shape = l; addHeads(); changed(); drawGuide(); }
 function addOwn(){
   // only letters, numbers, spaces, - and ' or the lyric sheet can't read it back
   const name = $('gOwn').value.replace(/[^\p{L}\p{N}' -]/gu, ' ').replace(/\s-+\s/g, ' ').replace(/\s+/g, ' ').trim(), base = baseOf(name);
@@ -2884,33 +2931,36 @@ function addOwn(){
   if(!partKinds.includes(kind) && !cur.own.includes(base.toLowerCase())) cur.own = cur.own.concat(base.toLowerCase());
   const next = partKinds.includes(kind) || l.some(n => same(n, name)) ? withNew(l, kind) : l.concat(name);
   setShape(next);
-  say(next[next.length-1] + ' added.');
+  say(`[${next[next.length-1]}] is on the lyric sheet.`);
 }
 $('gFields').addEventListener('change', e => {
   if(e.target.id !== 'gShape' || !e.target.value) return;
   if(!oldPlan || oldPlan.id !== cur.id) oldPlan = {id:cur.id, shape:getShape()};
-  setShape(shapes[e.target.value][1].slice()); $('gShape').focus();
+  swapPlan(shapes[e.target.value][1].slice()); $('gShape').focus();
 });
 $('gFields').addEventListener('keydown', e => { if(e.target.id === 'gOwn' && e.key === 'Enter'){ e.preventDefault(); addOwn(); } });
 $('gFields').addEventListener('click', e => {
   const t = e.target, d = t.dataset, l = getShape().slice();
   if(t.id === 'gOrder'){ const m = layOut(); drawGuide(); $('gMsg').textContent = m; }
   else if(t.id === 'gOwnAdd') addOwn();
-  else if(t.id === 'gOld'){ const was = oldPlan.shape; oldPlan = null; setShape(was); $('gMsg').textContent = 'Your earlier plan is back.'; }
+  else if(t.id === 'gOld'){ const was = oldPlan.shape; oldPlan = null; swapPlan(was); $('gMsg').textContent = 'Your earlier plan is back.'; }
   else if(d.diff) makeDiff(+d.diff);
   else if(d.split) splitUp(d.split);
   else if(d.go) goPart(d.go);
   else if(t.id === 'gAdd'){
     const k = $('gKind').value, next = k.startsWith('again:') ? l.concat(k.slice(6)) : withNew(l, k);
-    setShape(next); $('gKind').value = k; $('gMsg').textContent = next[next.length-1] + ' added.'; $('gAdd').focus();
+    setShape(next); $('gKind').value = k; $('gMsg').textContent = `[${next[next.length-1]}] is on the lyric sheet.`; $('gAdd').focus();
   }
   else if(d.rm){
+    dropHead(l[+d.rm], nthOf(l, +d.rm));
     const [n] = l.splice(+d.rm, 1); setShape(l);
     if(linesOf(n) && !l.some(x => same(x, n))) $('gMsg').textContent = n + ' is not in the plan now. The words are still on the lyric sheet.';
   }
   else if(d.mv){
     const [i, by] = d.mv.split(',').map(Number);
+    const moved = swapHeads(l, Math.min(i, i + by));
     l.splice(i + by, 0, l.splice(i, 1)[0]); setShape(l);
+    if(!moved) $('gMsg').textContent = 'The lyric sheet has a different order. To make it the same, open Finish and press Arrange the lyric sheet.';
     const b = document.querySelector(`[data-mv="${i + by},${by}"]`); if(b) b.focus();
   }
 });
@@ -3210,7 +3260,7 @@ function slide(was, now, i){
 }
 function printParts(on = $('prChords').checked){
   const {lines, secs:ss} = parseSong(cur.lyrics);
-  return ss.filter(s => s.sung.length || (on && s.head >= 0 && chordsIn(s.name))).map(s => {
+  return ss.filter(s => s.sung.length || (on && s.head >= 0 && (noWords(s.name) ? chordsIn(s.name) : chordSet(s.name.toLowerCase())))).map(s => {
     const c = on && chordsIn(s.name), key = s.name.toLowerCase(), texts = s.sung.map(i => lines[i].trim());
     const mine = on && cur.placed[key] && spotsFor(key, texts);
     let k = 0;
@@ -3513,9 +3563,9 @@ It helps you write your own songs, from the first idea to a page you can print. 
 
 # Plan the sections of your song | write.guide
 1. In the **Guide**, open **Plan**.
-2. Choose a section. Then press **Add**. Do this for each section of your song.
+2. Choose a section. Then press **Add**. Do this for each section of your song. The kit puts the section name on the lyric sheet in [square brackets]. Write your words below the name.
 3. To repeat a section with the same words, choose it below **Repeat with the same words**.
-4. To move a section, press an arrow.
+4. To move a section, press an arrow. The words move with it.
 5. To remove a section, press ×.
 6. Open **Finish**. Then press **Arrange the lyric sheet**.
 * To add a section quickly, use **+ Add a section** next to the step buttons. You can add as many as you need.
@@ -3523,7 +3573,7 @@ It helps you write your own songs, from the first idea to a page you can print. 
 * To use a ready-made plan, choose one below **Use a common plan (optional)**. It replaces the plan that you have. Your words stay on the lyric sheet.
 * You can use any sections, in any order. If you do not want sections, write directly on the lyric sheet.
 * To use your own section name, type it below **Or type your own section name**. Then press **Add**.
-* If you remove a section from the plan, its words stay on the lyric sheet.
+* If you remove a section that has words, the words stay on the lyric sheet.
 * When you arrange the lyric sheet, the kit numbers the verses in their new order.
 
 # Which buttons use Claude? |
