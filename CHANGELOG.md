@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.21
+- Pick the sound: acoustic guitar, piano, electric piano, organ, strings or a soft tone
+- The guitar plays the same shape as the guitar picture
+
 ## 0.20
 - Play, pause, stop, back and forward buttons on the Chord sheet
 - It plays the chords in song order at the song's speed, and lights up the line and the chord
