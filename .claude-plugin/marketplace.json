@@ -1,0 +1,14 @@
+{
+  "name": "songwriter-toolkit-marketplace",
+  "owner": {
+    "name": "Christopher Rowe"
+  },
+  "description": "Songwriter Tool Kit for Claude",
+  "plugins": [
+    {
+      "name": "songwriter-tool-kit",
+      "source": "./",
+      "description": "Helps beginners write their own songs, from the first idea to a page you can print."
+    }
+  ]
+}
