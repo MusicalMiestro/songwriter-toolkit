@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.30
+- New look: guitar colors, bigger buttons, a legal pad lyric sheet, light or dark to match your device
+- The kit opens on your songs. On a phone the main tabs are at the bottom
+- New Help tab with 15 step-by-step guides. Each one can point at the buttons as you go
+- Fixed: the Guide could put old words back over newer ones typed on the lyric sheet
+- Fixed: a section you type on the lyric sheet now shows up in the plan
+- Fixed: some buttons were cut off on small screens
+
 ## 0.21
 - Pick the sound: acoustic guitar, piano, electric piano, organ, strings or a soft tone
 - The guitar plays the same shape as the guitar picture

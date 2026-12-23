@@ -2,7 +2,7 @@
 
 A Claude plugin that helps you write your own original songs. It's made for people who are just starting out.
 
-Version 0.21 (beta). Created by Christopher Rowe.
+Version 0.30 (beta). Created by Christopher Rowe.
 
 ![The guide on the verse 1 step, next to the lyric sheet](docs/guide.png)
 
@@ -32,7 +32,7 @@ Claude may ask for permission the first time you save a song or use a Claude but
 
 ## Write your first song
 
-1. Open **Write** and pick **Guide**.
+1. On the **Songs** page, press **Start a new song**. The Guide opens.
 2. Say what the song is about. One small moment works better than a big idea.
 3. Give it a title.
 4. Make your plan. Pick a section and press Add, in any order you like, or type your own section name. Each one goes on the lyric sheet in [square brackets], so you can see where the words go. There are ready-made plans too. You can have as many as you need, and each one can have its own words.
@@ -40,7 +40,7 @@ Claude may ask for permission the first time you save a song or use a Claude but
 6. Press **Arrange the lyric sheet** and read it out loud.
 7. Pick some chords, then save a page to print.
 
-Stuck on a step? Press **Ask me questions**. Your answers can turn into lines.
+Not sure where to click? Press **Show me how** and the kit walks you through it, one step at a time. Stuck on a step? Press **Ask me questions**. Your answers can turn into lines.
 
 There's also a finished example song called "Porch Light" that you can look through.
 
@@ -63,7 +63,7 @@ There's also a finished example song called "Porch Light" that you can look thro
 
 **Check and print** counts syllables, points out worn-out phrases, and makes a clean page with the chords over the words.
 
-**Help and lessons** explains how songs work in plain English.
+**Help** has 15 step-by-step guides. Press **Walk me through it** and the kit points at each button as you go. It also has short lessons on how songs work.
 
 ![The chord helper with guitar chord pictures](docs/chords.png)
 

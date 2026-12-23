@@ -2,68 +2,96 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="stk-version" content="0.21">
+<meta name="stk-version" content="0.30">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Songwriter Tool Kit</title>
-<meta name="claude:search" content="A songwriting workspace for beginners. A guided first song walks from idea to chorus to verses to a finished song. Also has a lyric sheet, Claude chat, Build backwards, a Suggestor that can give notes without writing, idea starters, rhymes, a chord helper for guitar and piano, lyric checks, saved songs and a print page.">
+<meta name="claude:search" content="A songwriting workspace for beginners. A guided first song walks from idea to chorus to verses to a finished song. Also has a lyric sheet, Claude chat, Build backwards, a Suggestor that can give notes without writing, idea starters, rhymes, a chord helper for guitar and piano, lyric checks, saved songs, a print page and step-by-step help.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
-<script>try{ if(localStorage.getItem('stk-look') === 'light') document.documentElement.dataset.look = 'light'; }catch(e){}</script>
+<link href="https://fonts.googleapis.com/css2?family=Gabarito:wght@500;700;800&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<script>{ let v = null; try{ v = localStorage.getItem('stk-look'); }catch(e){} v = v || document.documentElement.dataset.theme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'); if(v === 'light') document.documentElement.dataset.look = 'light'; }</script>
 <style>
-/* lyric sheets are the paper, red pen is for problems */
+/* old guitar colors: surf green, fiesta red, sunburst yellow. the lyric sheet is a legal pad */
 :root{color-scheme:dark;
-  --night:#10191c;--desk:#18252a;--desk2:#20323a;--edge:#2f4650;--line:#6c8a95;--dark:#10191c;--penbtn:#1f7a5c;
-  --ink:#eef5f6;--muted:#9db4bc;--pen:#ff6b7d;--amber:#f4b740;--fine:#7fd1b9;
-  --paper:#f4f1e6;--pink:#ebe6d6;--pink2:#d8d2bf;--pink3:#1b2426;--pink4:#566159}
+  --night:#0d1f1b;--desk:#15302a;--desk2:#1e4138;--edge:#2c564b;--line:#6f9c8f;--dark:#10201c;--penbtn:#1c8268;--band:#12463b;
+  --ink:#eef8f4;--muted:#a3c2b8;--pen:#ff7d86;--amber:#ffc93c;--sun:#ffc93c;--fine:#7fdcbf;--red:#c93423;
+  --pad:#f8eebb;--rule:#d5d8bd;--margin:#e08a80;
+  --paper:#f7faf6;--pink:#e8f1ec;--pink2:#cddbd3;--pink3:#17302a;--pink4:#4c645c}
 :root[data-look=light]{color-scheme:light;
-  --night:#eaf1f1;--desk:#fbfdfd;--desk2:#dde8e9;--edge:#c2d2d4;--line:#6d8489;--dark:#fff;
-  --ink:#16262b;--muted:#4b6066;--pen:#c8123a;--penbtn:#1f7a5c;--amber:#855200;--fine:#1d6b57;
-  --paper:#fff;--pink:#f1f5f3;--pink2:#d5e0dc}
+  --night:#e2f3ec;--desk:#fff;--desk2:#e4f3ed;--edge:#bcd8cd;--line:#6d8a80;--dark:#14302a;--penbtn:#0f6350;--band:#9fd9c7;
+  --ink:#14302a;--muted:#46615a;--pen:#c0182f;--amber:#835000;--fine:#0f6350;
+  --pad:#fff6c8;--rule:#d9dfc6;
+  --paper:#fff;--pink:#eef7f3;--pink2:#d0e0d8}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
 body{background:var(--night);color:var(--ink);font:16px/1.55 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3,h4{font-family:"Bricolage Grotesque",system-ui,sans-serif;margin:0}
+.i{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+h1,h2,h3,h4{font-family:Gabarito,system-ui,sans-serif;margin:0}
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
-:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 [hidden]{display:none!important}
-footer.credit{padding:18px max(4vw,16px) 28px;border-top:1px solid var(--edge);color:var(--muted);font-size:13px;display:flex;flex-wrap:wrap;gap:6px 18px}
+footer.credit{padding:18px max(3vw,16px) 28px;color:var(--muted);font-size:13px;display:flex;flex-wrap:wrap;gap:6px 18px}
 
-.top{display:flex;flex-wrap:wrap;gap:14px 28px;align-items:center;justify-content:space-between;padding:14px max(4vw,16px) 6px}
-.brand h1{font-size:clamp(28px,3.4vw,40px);font-weight:800;line-height:1;letter-spacing:-.02em}
-.songbar{display:grid;grid-template-columns:minmax(0,340px) auto auto;gap:6px 8px;align-items:center}
-.songbar select{min-width:200px}
-#saveState{font-size:13px;color:var(--muted);grid-column:1/-1;text-align:right;min-height:20px}
-
-.brand{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
-.look{display:inline-flex;align-items:center;gap:8px;background:none;border:0;padding:0 4px;min-height:44px;color:var(--muted);font-size:13px}
-.look i{position:relative;width:38px;height:22px;border-radius:11px;background:var(--edge);border:1px solid var(--line);flex:none}
-.look i::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:var(--ink);transition:transform .15s}
-.look[aria-checked=true] i::after{transform:translateX(16px)}
-:root[data-look=light] .paper{box-shadow:0 0 0 1px var(--edge),0 10px 24px -18px #0006}
-nav.tabs{position:sticky;top:0;z-index:5;background:var(--night);border-bottom:1px solid var(--edge);display:flex;gap:4px;overflow-x:auto;padding:0 max(4vw,16px);scrollbar-width:thin}
-nav.tabs button{flex-shrink:0;background:none;border:0;border-bottom:3px solid transparent;padding:14px 12px 11px;white-space:nowrap;color:var(--muted);font-weight:700}
-nav.tabs button.on{color:var(--ink);border-bottom-color:var(--fine)}
+.top{position:sticky;top:0;z-index:20;display:grid;grid-template-columns:auto 1fr auto auto;gap:0 16px;align-items:center;padding:8px max(3vw,16px);background:var(--band)}
+.brand{display:flex;align-items:center;gap:10px}
+.brand h1{font-size:22px;font-weight:800;line-height:1;white-space:nowrap}
+.brand svg{width:30px;height:34px;flex:none}
+.songbar{display:grid;grid-template-columns:minmax(110px,170px) auto auto;gap:0 8px;align-items:center}
+.songbar select{background:var(--desk);border-color:transparent}
+.songbar .btn{background:var(--desk);border-color:transparent}
+#saveState{font-size:13px;line-height:18px;height:18px;grid-column:1/-1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.look{display:inline-grid;place-items:center;width:44px;height:44px;border:0;border-radius:50%;background:none}
+.look:hover{background:var(--desk)}
+nav.tabs{display:flex;gap:4px}
+nav.tabs button{flex:none;display:flex;align-items:center;gap:7px;background:none;border:0;border-radius:999px;padding:9px 11px;min-height:44px;white-space:nowrap;font-weight:700}
+nav.tabs button:hover{background:#ffffff2e}
+nav.tabs button.on{background:var(--ink);color:var(--night)}
+@media(min-width:1261px){.top{min-height:80px}.songbar{position:relative}#saveState{position:absolute;top:100%;left:0;right:0}}
+@media(max-width:1260px){.top{grid-template-columns:auto 1fr auto;gap:4px 14px}.songbar{justify-content:end}nav.tabs{grid-row:2;grid-column:1/-1}}
 .here{animation:here 1.6s ease-out}
-@keyframes here{0%,40%{outline:2px solid var(--amber);outline-offset:4px}100%{outline:2px solid transparent;outline-offset:4px}}
-@media(prefers-reduced-motion:reduce){.here{animation:none;outline:2px solid var(--amber);outline-offset:4px}}
-.helpcols{display:grid;grid-template-columns:270px minmax(0,1fr);gap:34px;align-items:start}
-.helpside{position:sticky;top:64px;max-height:calc(100vh - 80px);overflow-y:auto;padding:4px}
-#helpList summary{cursor:pointer;font-weight:700;padding:10px 0;min-height:44px}
-.tpart{margin-bottom:12px}.tpart b{display:block;color:var(--amber);font-size:14px;margin:4px 0}
-.tpart button{display:block;width:100%;text-align:left;background:none;border:0;border-radius:6px;padding:7px 8px;min-height:36px;font-size:15px;color:var(--muted)}
-.tpart button:hover{background:var(--edge);color:var(--ink)}
+@keyframes here{0%,40%{outline:3px solid var(--sun);outline-offset:4px}100%{outline:3px solid transparent;outline-offset:4px}}
+@media(prefers-reduced-motion:reduce){.here{animation:none;outline:3px solid var(--sun);outline-offset:4px}}
+
+/* songs page */
+.hero{position:relative;overflow:hidden;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;background:var(--red);color:#fff;border-radius:18px;min-height:300px;margin-bottom:24px}
+.hero>div{padding:32px;position:relative}
+.hero h2{font-size:clamp(32px,4.4vw,50px);line-height:1.05;font-weight:800}
+.hero p{margin:12px 0 0;font-size:17px;max-width:40ch}
+.hero .btn{color:#fff;border-color:#fff}
+.hero .btn.gold{background:var(--sun);border-color:var(--sun);color:#17302a}
+.hero .btn span{display:inline-block;max-width:190px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:bottom}
+.hero>svg{width:100%;height:100%;min-height:300px}
+
+/* help */
+#helpHome h2,#helpOne h2{font-size:26px}
+.howto{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px;margin:14px 0 34px}
+.howto button{display:grid;grid-template-columns:auto 1fr;gap:0 12px;align-items:center;text-align:left;background:var(--desk);border:1px solid var(--edge);border-radius:14px;padding:14px 16px;min-height:76px}
+.howto button:hover{border-color:var(--ink)}
+.howto .i{grid-row:span 2;width:28px;height:28px;color:var(--fine)}
+.howto b{font:700 18px/1.2 Gabarito,sans-serif}
+.howto small,.walk small{color:var(--muted)}
+.walk{list-style:none;margin:20px 0;padding:0;counter-reset:s;max-width:820px}
+.walk li{counter-increment:s;display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:14px;align-items:center;background:var(--desk);border:1px solid var(--edge);border-radius:14px;padding:12px 14px;margin:0 0 8px;font-size:17px}
+.walk li::before{content:counter(s);display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:var(--sun);color:#17302a;font:800 20px Gabarito,sans-serif}
+.helpfind{position:relative;max-width:560px;margin:14px 0 20px}
+#coach{position:fixed;z-index:40;left:50%;bottom:18px;transform:translateX(-50%);width:min(620px,calc(100vw - 24px));background:var(--ink);color:var(--night);border-radius:16px;padding:14px 18px;box-shadow:0 14px 40px #0007}
+#coach p{margin:4px 0 10px;font-size:18px}
+#coach small{font-weight:700}
+#coach .btn{color:inherit;border-color:currentColor}
+#coach .btn.gold{color:#17302a;border-color:var(--sun);background:var(--sun)}
+body.coaching{padding-bottom:300px}
+.coaching .writer .left{position:static}
+.coached{outline:4px solid var(--sun)!important;outline-offset:4px;border-radius:8px;box-shadow:0 0 0 9px #17302a55}
 .msg .acts button:disabled{opacity:.65}
-#helpBody{max-width:74ch}
-#helpBody h2{font-size:24px;margin:0 0 12px;padding-bottom:8px;border-bottom:1px solid var(--edge)}
-.hpart{margin-bottom:36px}
-#helpBody .ht{background:var(--desk);border:1px solid var(--edge);border-radius:10px;padding:5px 18px;margin:0 0 10px;outline-offset:3px}
+#helpBody{max-width:820px}
+#helpBody h2{font-size:24px;margin:0 0 12px}
+.hpart{margin-bottom:30px}
+#helpBody .ht{background:var(--desk);border:1px solid var(--edge);border-radius:12px;padding:5px 18px;margin:0 0 8px;outline-offset:3px}
 .ht summary{cursor:pointer;min-height:44px;display:flex;align-items:center;gap:8px;list-style:none}.ht summary::-webkit-details-marker{display:none}.ht summary::before{content:"▸";color:var(--muted)}.ht[open] summary::before{content:"▾"}.ht h3{margin:0;font-size:18px}
 #helpBody p{margin:8px 0}#helpBody ol,#helpBody ul{margin:8px 0;padding-left:24px}#helpBody li{margin:5px 0}
-.hbox{border:1px solid var(--line);border-radius:8px;padding:9px 12px}.hbox.warn{border-color:var(--pen)}.hbox.warn b:first-child{color:var(--pen)}
-@media(max-width:860px){.helpcols{grid-template-columns:minmax(0,1fr);gap:16px}.helpside{position:static;max-height:none}}
+.hbox{border:1px solid var(--edge);background:var(--desk2);border-radius:10px;padding:9px 12px;max-width:820px;margin:8px 0}
 
-main{padding:22px max(4vw,16px) 60px}
+main{padding:22px max(3vw,16px) 60px;max-width:1440px;margin:auto}
 .lead{color:var(--muted);margin:0 0 18px;max-width:72ch}
 .cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:start}
 .cols.wide{grid-template-columns:minmax(0,5fr) minmax(0,7fr)}
@@ -77,15 +105,15 @@ textarea{resize:vertical;line-height:1.6}
 .small{font-size:13px;color:var(--muted)}
 .note-bold{font-size:13px;font-weight:700;color:var(--muted);margin-top:6px}
 
-.btn{background:none;border:1px solid var(--line);border-radius:8px;padding:9px 14px;min-height:44px;font-weight:700;color:var(--ink)}
+.btn{background:none;border:1px solid var(--line);border-radius:10px;padding:9px 14px;min-height:44px;flex:none;max-width:100%;font-weight:700;color:var(--ink)}
 .btn:hover{border-color:var(--ink)}
 .btn.hot{background:var(--penbtn);border-color:var(--penbtn);color:#fff}
-.btn.gold{background:var(--amber);border-color:var(--amber);color:var(--dark)}
+.btn.gold{background:var(--sun);border-color:var(--sun);color:#17302a}
 .btn.quiet{border-color:transparent;color:var(--muted)}
 .btn:disabled{opacity:.45;cursor:default}
 .row-btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;align-items:center}
 
-.panel{background:var(--desk);border:1px solid var(--edge);border-radius:10px;padding:16px 18px}
+.panel{background:var(--desk);border:1px solid var(--edge);border-radius:14px;padding:16px 18px}
 .panel+.panel{margin-top:16px}
 .panel h2{font-size:20px;margin-bottom:6px}
 .panel h3{font-size:16px;margin:14px 0 6px}
@@ -94,8 +122,10 @@ textarea{resize:vertical;line-height:1.6}
 .count.okay{color:var(--fine)}
 
 /* the paper */
-.paper{background:var(--paper);color:var(--pink3);border-radius:4px;padding:18px 20px;box-shadow:0 1px 0 #0006,0 12px 30px -18px #000}
-.paper textarea{background:transparent;border:0;border-radius:0;padding:4px 0;color:var(--pink3);background-image:repeating-linear-gradient(transparent 0 calc(1.6em - 1px),var(--pink2) calc(1.6em - 1px) 1.6em);background-attachment:local;line-height:1.6em;min-height:480px;font-size:16px}
+.paper{background:var(--paper);color:var(--pink3);border-radius:10px;padding:18px 20px;box-shadow:0 0 0 1px var(--edge)}
+/* red margin line down the left */
+.pad{border-radius:0 10px 10px 10px;padding-left:54px;background:linear-gradient(var(--margin),var(--margin)) 40px 0/2px 100% no-repeat var(--pad);box-shadow:0 16px 30px -22px #000}
+.paper textarea{background:transparent;border:0;border-radius:0;padding:4px 0;color:var(--pink3);background-image:repeating-linear-gradient(transparent 0 calc(1.7em - 1px),var(--rule) calc(1.7em - 1px) 1.7em);background-attachment:local;line-height:1.7em;min-height:480px;font-size:17px}
 .paper textarea:focus-visible{outline:none}
 .paper .small{color:var(--pink4)}
 .heart label{color:var(--pink3);margin-top:10px}
@@ -103,13 +133,13 @@ textarea{resize:vertical;line-height:1.6}
 .heart textarea{min-height:70px;background-image:none}
 .heart .small{margin:2px 0 0}
 .checklist label{font-weight:400;display:flex;gap:10px;align-items:flex-start;margin:6px 0}
-.checklist input{width:auto;min-height:0;margin-top:5px}
+.checklist input{width:18px;height:18px;min-height:0;margin-top:3px;flex:none}
 .vitem{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--edge);flex-wrap:wrap}
 .vitem small{color:var(--muted);display:block}
 .vitem .btn{min-height:36px;padding:5px 10px;font-size:14px}
-.sheet-tabs{display:flex;gap:4px;margin-bottom:-1px}
-.sheet-tabs button{border:0;background:var(--desk2);color:var(--muted);border-radius:6px 6px 0 0;padding:8px 16px;font-weight:700}
-.sheet-tabs button.on{background:var(--paper);color:var(--pink3)}
+.sheet-tabs{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
+.sheet-tabs button{flex:none;border:0;background:var(--edge);color:var(--ink);border-radius:10px 10px 0 0;min-height:44px;font-weight:700;white-space:nowrap}
+.sheet-tabs button.on{background:var(--pad);color:var(--pink3)}
 
 /* chat */
 .chat{display:flex;flex-direction:column;height:min(640px,78vh)}
@@ -126,9 +156,9 @@ textarea{resize:vertical;line-height:1.6}
 
 /* lyric checker sheet */
 .stats{display:flex;gap:22px;flex-wrap:wrap;margin-bottom:12px}
-.stat b{display:block;font:800 28px/1.1 "Bricolage Grotesque",sans-serif;white-space:nowrap}
+.stat b{display:block;font:800 28px/1.1 Gabarito,sans-serif;white-space:nowrap}
 .stat span{font-size:13px;color:var(--muted)}
-.sec{font-weight:700;margin:18px 0 4px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-family:"Bricolage Grotesque",sans-serif}
+.sec{font-weight:700;margin:18px 0 4px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-family:Gabarito,sans-serif}
 .sec em{font:400 13px "Atkinson Hyperlegible",sans-serif;color:var(--pink4)}
 .lrow{display:grid;grid-template-columns:2.6em minmax(0,1fr) 2em;gap:10px;padding:6px 0;border-bottom:1px solid var(--pink2);align-items:baseline}
 .n{font-weight:700;text-align:right;color:#2d6a5c}
@@ -144,9 +174,9 @@ textarea{resize:vertical;line-height:1.6}
 .pen{display:block;color:#b80f33;font-size:14px}
 .cue{color:var(--pink4);font-style:italic}
 .clean{color:#2d6a5c;font-weight:700;margin-top:14px}
-.flag{padding:10px 12px;border-left:4px solid var(--amber);background:var(--desk2);border-radius:0 8px 8px 0;margin:8px 0}
-.flag.bad{border-left-color:var(--pen)}
-.flag.good{border-left-color:var(--fine)}
+.flag{padding:10px 12px;border:1px solid var(--amber);background:var(--desk2);border-radius:10px;margin:8px 0}
+.flag.bad{border-color:var(--pen)}
+.flag.good{border-color:var(--fine)}
 
 /* planner */
 table{width:100%;border-collapse:collapse}
@@ -162,7 +192,7 @@ td.r,th.r{text-align:right;white-space:nowrap}
 .sgline{display:block;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--pink2);padding:6px 4px;color:var(--pink3);border-radius:0;font-size:16px}
 .sgline:hover{background:var(--pink)}
 .sgline.sel{background:#ffd6de;box-shadow:inset 4px 0 0 #c8123a}
-.sghead{display:flex;justify-content:space-between;gap:8px;align-items:center;margin:14px 0 2px;padding:6px 4px;border-radius:4px;cursor:pointer;font:700 16px "Bricolage Grotesque",sans-serif;background:none;border:0;width:100%;text-align:left;color:var(--pink3)}
+.sghead{display:flex;justify-content:space-between;gap:8px;align-items:center;margin:14px 0 2px;padding:6px 4px;border-radius:4px;cursor:pointer;font:700 16px Gabarito,sans-serif;background:none;border:0;width:100%;text-align:left;color:var(--pink3)}
 .sghead.sel{background:#ffd6de}
 .sghead small{font:400 13px "Atkinson Hyperlegible",sans-serif;color:var(--pink4)}
 .sgtag{color:var(--pink4);font-style:italic;font-size:14px;padding:2px 4px}
@@ -170,7 +200,7 @@ td.r,th.r{text-align:right;white-space:nowrap}
 .seg{display:inline-flex;max-width:100%;overflow-x:auto;border:1px solid var(--line);border-radius:8px}
 .seg button{flex:1 0 auto;white-space:nowrap;background:none;border:0;padding:9px 14px;min-height:42px;color:var(--muted);font-weight:700}
 .seg button.on{background:var(--edge);color:var(--ink)}
-.sgout{white-space:pre-wrap;min-height:260px}
+.sgout{white-space:pre-wrap;min-height:160px}.sgout:empty::before{content:"The result shows here.";color:var(--pink4);font-size:14px}
 .sgout .chg{color:#c8123a;font-weight:700}
 .why{white-space:pre-wrap;margin-top:12px;font-size:14px;color:var(--pink4);border-top:1px solid var(--pink2);padding-top:10px}
 
@@ -192,45 +222,50 @@ td.r,th.r{text-align:right;white-space:nowrap}
 .sylh{font:700 13px "Atkinson Hyperlegible",sans-serif;color:var(--muted);margin:10px 0 6px}
 .sylh span{font-weight:400}
 .words{display:flex;flex-wrap:wrap;gap:6px}
-.words button{padding:6px 11px;min-height:36px;border:1px solid var(--edge);background:var(--desk);border-radius:999px}
+.words button{padding:6px 12px;min-height:40px;border:1px solid var(--edge);background:var(--desk);border-radius:999px}
 .words button small{color:var(--muted);margin-left:4px}
 
 /* library */
 .lib-artist{margin-top:18px}
-.lib-artist h3{font-size:22px}
-.lib-album{margin:8px 0 0 4px;padding-left:14px;border-left:2px solid var(--edge)}
+.lib-artist h3{font-size:20px}
+.lib-album{margin:8px 0 0}
 .lib-album h4{font-size:15px;color:var(--muted);margin:8px 0 4px}
-.lib-song{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:6px 10px;border-radius:8px;width:100%;background:none;border:1px solid transparent;text-align:left}
-.lib-song:hover{border-color:var(--edge)}
-.lib-song.on{background:var(--desk2);border-color:var(--pen)}
+.lib-song{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:10px 14px;min-height:48px;margin-bottom:6px;border-radius:10px;width:100%;background:none;border:1px solid var(--edge);text-align:left}
+.lib-song:hover{border-color:var(--ink)}
+.lib-song.on{background:var(--desk2);border-color:var(--fine);font-weight:700}
 .lib-song small{color:var(--muted)}
 
 /* write: lyrics stay put on the left, tools change on the right */
 .writer{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:24px;align-items:start}
-.writer .left{position:sticky;top:66px}
-.writer .paper #lyr,.writer .paper #notes{height:calc(100vh - 210px);min-height:340px}
+.writer .left{position:sticky;top:96px}
+.writer .paper #lyr,.writer .paper #notes{height:calc(100vh - 246px);min-height:340px}
 .sheet-tabs button{padding:8px 12px}
 .csbar{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0;align-items:center}
 .csbar .btn{color:var(--pink3);border-color:var(--pink4);padding:6px 10px}
 .csbar input{width:135px;background:#fff;border-color:var(--pink2);color:var(--pink3)}
-.chip{background:#1f6b52;color:#fff;border:0;border-radius:6px;padding:6px 10px;min-height:36px;font-weight:700;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
-.chip.on,.ch b.on{outline:3px solid #b86e00;outline-offset:1px}
+.chip{background:#0f6350;color:#fff;border:0;border-radius:6px;padding:6px 10px;min-height:36px;font-weight:700;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
+.chip.on,.ch b.on{outline:3px solid #a65300;outline-offset:1px}
 .csbar label{color:var(--pink3)}
 .csbar select{width:auto;background:#fff;border-color:var(--pink2);color:var(--pink3)}
 .chlook,.chstrum{width:auto}
 .pair label{white-space:nowrap}.pair select{min-width:0;flex:0 1 auto}
 .pair{display:inline-flex;max-width:100%;gap:6px;align-items:center}
-#csPlayer button{padding:6px 12px;min-width:44px}
+#csPlayer{background:#17302a;color:#fff;border-radius:14px;padding:8px 10px;gap:8px;margin-top:0}
+#csPlayer .btn{color:#fff;border:0;background:#ffffff1f;border-radius:50%;width:44px;height:44px;padding:0}
+#csPlayer #csPlay{background:var(--sun);color:#17302a}
 #csPlayer svg{width:18px;height:18px;fill:currentColor;display:block;margin:auto}
-#csPlayer input{width:76px}
-#csBox .now{background:#ffe9a8}
-#csBox b.now{background:#b86e00;color:#fff}
+#csPlayer label,#csPlayer .small{color:#fff;margin:0}
+#csPlayer input{width:70px}
+#csOpts{margin:8px 0}#csOpts summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}#csOpts summary::before{content:"▸";margin-right:8px}#csOpts[open] summary::before{content:"▾"}
+#csEdit{min-height:44px}
+#csBox .now{background:#ffd964}
+#csBox b.now{background:#a65300;color:#fff}
 .csbare{display:flex;flex-wrap:wrap;gap:8px;margin:0}
-.csbare b{background:#1f6b52;color:#fff;border-radius:5px;padding:2px 6px}
-#csBox{position:relative;max-height:calc(100vh - 460px);min-height:260px;overflow:auto;padding:0 4px 30px}
+.csbare b{background:#0f6350;color:#fff;border-radius:5px;padding:2px 6px}
+#csBox{position:relative;max-height:calc(100vh - 440px);min-height:300px;overflow:auto;padding:0 4px 30px}
 #csBox h3{font-size:15px;margin:14px 0 12px}
-#csBox .pl.ch{padding:0;margin:0;line-height:2.7}
-#csBox .ch b{background:#1f6b52;color:#fff;border-radius:5px;padding:2px 6px;line-height:1.3;bottom:1.5em;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
+#csBox .pl.ch{padding:0;margin:0;line-height:3}
+#csBox .ch b{background:#0f6350;color:#fff;border-radius:5px;padding:2px 6px;line-height:1.3;bottom:1.6em;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
 #csBox.pics .pl.ch,.pics .pl.ch{line-height:100px;padding-top:38px;margin-bottom:-36px}
 .pics .ch b{text-align:center;line-height:1.2;bottom:1.3em}
 #csBox.pics .ch b{bottom:1.3em}
@@ -238,47 +273,65 @@ td.r,th.r{text-align:right;white-space:nowrap}
 [data-st]::after{content:attr(data-st);margin-left:4px;font-weight:400;letter-spacing:1px;white-space:pre}
 .ch em{position:absolute;left:0;bottom:1.35em;font-size:14px;font-style:normal;line-height:1.3;white-space:nowrap}
 .pics .ch [data-st]::after{display:block;margin:0;line-height:1.1}
-#csBox .ch em{bottom:1.6em}
-#csMark{position:absolute;width:3px;background:#b86e00;border-radius:2px;pointer-events:none}
+#csBox .ch em{bottom:1.7em}
+#csMark{position:absolute;width:3px;background:#a65300;border-radius:2px;pointer-events:none}
 .csghost{position:fixed;z-index:50;min-height:0;padding:2px 6px;font-size:14px;line-height:1.3;border-radius:5px;pointer-events:none;opacity:.9;margin:0}
-.writer .heart{max-height:calc(100vh - 190px);overflow-y:auto}
+.writer .heart{max-height:calc(100vh - 220px);overflow-y:auto}
 .writer .right .cols{grid-template-columns:minmax(0,1fr)}
-.tools{display:flex;flex-wrap:wrap;margin-bottom:14px}
+.tools{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-bottom:14px}
+.tools button{display:grid;justify-items:center;align-content:center;gap:3px;background:var(--desk);border:1px solid var(--edge);border-radius:12px;padding:8px 2px;min-height:64px;font-size:14px;line-height:1.15;font-weight:700}
+.tools button:hover{border-color:var(--ink)}
+.tools button.on{background:var(--penbtn);border-color:var(--penbtn);color:#fff}
+.toolbar{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}
+.toolbar h2{font-size:24px}
+.toolbar .btn{display:flex;gap:7px;align-items:center;background:var(--desk);padding:6px 12px}
 .side{display:none}
 .right .lead{font-size:14px;margin-bottom:12px}
-.right .chat{height:min(680px,calc(100vh - 150px));min-height:440px}
+.right .chat{height:min(680px,calc(100vh - 230px));min-height:440px}
 .jump{margin:0 0 18px}
 .jump .bad{border-color:var(--pen)}
+@media(max-width:1260px){.tools button{font-size:12px}}
+@media(max-width:1060px) and (min-width:861px){.tools{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(max-width:860px){
-  .side{display:flex;margin-bottom:12px}
+  .tools button{font-size:14px}
+  .side{display:flex;margin-bottom:12px;background:var(--desk)}
   .writer{grid-template-columns:minmax(0,1fr)}
   .writer .left{position:static}
   #g-write[data-side=lyrics] .right,#g-write[data-side=tools] .left{display:none}
 }
-@media(max-width:620px){
-  .top{padding-top:12px;gap:8px}
-  .brand h1{font-size:22px}.brand{width:100%;justify-content:space-between}
-  .songbar{width:100%;grid-template-columns:minmax(0,1fr) auto auto}
-  .songbar select{min-width:0;max-width:none}
-  nav.tabs{padding:0 6px;gap:0}
-  nav.tabs button{flex:1 1 auto;padding:13px 5px 10px;font-size:14px}
-  main{padding-top:16px}
-  .tools{flex-wrap:wrap}.tools button{padding:9px 8px;font-size:14px;flex:1 0 30%;min-width:max-content}
+@media(max-width:700px){
+  body{padding-bottom:calc(66px + env(safe-area-inset-bottom,0px))}
+  .top{position:static;grid-template-columns:1fr auto;gap:2px 10px;padding:6px 16px 4px}
+  .songbar{grid-column:1/-1;order:3;grid-template-columns:minmax(0,1fr) auto auto}
+  .long{display:none}
+  /* the tabs go to the bottom, where a thumb can reach */
+  nav.tabs{position:fixed;z-index:30;left:0;right:0;bottom:0;gap:0;background:var(--band);padding:5px 8px calc(5px + env(safe-area-inset-bottom,0px))}
+  nav.tabs button{flex:1;flex-direction:column;gap:1px;padding:5px 2px;border-radius:12px;font-size:13px;line-height:1.2;min-height:54px;justify-content:center}
+  main{padding-top:14px}
+  .side{position:sticky;top:8px;z-index:6}
+  .side button{flex:1}
+  .tools{grid-template-columns:repeat(12,minmax(0,1fr))}.tools button{grid-column:span 3;min-height:60px}.tools button:nth-child(n+5){grid-column:span 4}
+  .steps{flex-wrap:nowrap!important;overflow-x:auto;scrollbar-width:none;margin-right:-16px!important;padding-right:16px!important}.steps li{flex:none}
+  .pad{padding-left:34px;padding-right:12px;background-position:24px 0}
   .sheet-tabs button{padding:8px 11px;font-size:14px}
+  .writer .paper #lyr,.writer .paper #notes{height:56vh}
+  #csBox{max-height:52vh}
+  .hero{grid-template-columns:minmax(0,1fr)}.hero>div{padding:24px 20px 0}.hero>svg{min-height:0;height:170px}
+  .walk li{grid-template-columns:40px minmax(0,1fr)}.walk .btn{grid-column:2;justify-self:start}
+  #coach{bottom:calc(74px + env(safe-area-inset-bottom,0px))}
 }
 
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
 
 /* guided first song */
 .steps{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px;padding:0;list-style:none}
-.steps button{background:none;border:1px solid var(--edge);border-radius:999px;padding:6px 12px;min-height:36px;font-size:14px;color:var(--muted)}
-.steps button.did{border-color:var(--fine);color:var(--fine)}
-.steps select{width:auto;min-height:36px;padding:4px 10px;font-size:14px;border:1px dashed var(--amber);border-radius:999px}
-.steps button.on{background:var(--edge);color:var(--ink);font-weight:700}
+.steps button{background:var(--desk);border:1px solid var(--edge);border-radius:999px;padding:6px 13px;min-height:40px;white-space:nowrap;font-size:14px;color:var(--muted)}
+.steps button.did{border-color:var(--fine);color:var(--fine)}.steps button.did::after{content:" ✓"}
+.steps select{width:auto;min-height:40px;padding:4px 10px;font-size:14px;border:1px dashed var(--amber);border-radius:999px}
+.steps button.on{background:var(--ink);border-color:var(--ink);color:var(--night);font-weight:700}
 #gBox h2{font-size:24px}
 #gFields ol li{margin:8px 0}
-@media(min-width:861px){.tools button{padding:9px 8px;font-size:14px}}
-.lesson{border-left:4px solid var(--amber);background:var(--desk2);border-radius:0 8px 8px 0;padding:10px 14px;margin:12px 0}
+.lesson{background:var(--desk2);border-radius:12px;padding:10px 14px;margin:12px 0}
 .lesson p{margin:0 0 6px}.lesson p:last-child{margin:0}
 .lesson i{white-space:pre-line}
 #gHelp .pickline{margin-top:6px}
@@ -311,36 +364,50 @@ td.r,th.r{text-align:right;white-space:nowrap}
 .pl{margin:0 0 4px;line-height:1.4}
 .pl.ch{padding-top:1.3em;line-height:1.5}
 .ch span{position:relative}
-.ch b{position:absolute;left:0;bottom:1.35em;color:#1f6b52;font-size:14px;white-space:nowrap}
+.ch b{position:absolute;left:0;bottom:1.35em;color:#0f6350;font-size:14px;white-space:nowrap}
 </style>
 </head>
 <body>
+<svg hidden><symbol id="i-note" viewBox="0 0 24 24"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></symbol><symbol id="i-pen" viewBox="0 0 24 24"><path d="M4 20l1-5L16 4l4 4L9 19zM13 7l4 4"/></symbol><symbol id="i-tick" viewBox="0 0 24 24"><path d="M4 12.5l5 5L20 6.5"/></symbol><symbol id="i-ask" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M9 9.5a3 3 0 1 1 4 2.8c-.7.3-1 .8-1 1.7M12 17.2v.1"/></symbol><symbol id="i-steps" viewBox="0 0 24 24"><path d="M3 20h5v-5h5v-5h5V5h3"/></symbol><symbol id="i-chat" viewBox="0 0 24 24"><path d="M4 5h16v11H11l-5 4v-4H4z"/></symbol><symbol id="i-bulb" viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M8 14a6 6 0 1 1 8 0c-.8.8-1 1.5-1 2H9c0-.5-.2-1.2-1-2z"/></symbol><symbol id="i-ear" viewBox="0 0 24 24"><path d="M4 10v4M8 6v12M12 9v6M16 4v16M20 9v6"/></symbol><symbol id="i-grid" viewBox="0 0 24 24"><path d="M5 4h14M5 4v16M9.7 4v16M14.3 4v16M19 4v16M5 9.3h14M5 14.7h14M5 20h14"/></symbol><symbol id="i-back" viewBox="0 0 24 24"><path d="M20 6v5a4 4 0 0 1-4 4H5M9 10l-5 5 5 5"/></symbol><symbol id="i-star" viewBox="0 0 24 24"><path d="M12 3l2.3 6.7L21 12l-6.7 2.3L12 21l-2.3-6.7L3 12l6.7-2.3z"/></symbol><symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.4 1.4M17.6 17.6L19 19M19 5l-1.4 1.4M6.4 17.6L5 19"/></symbol><symbol id="i-print" viewBox="0 0 24 24"><path d="M7 9V3h10v6M7 18H4V9h16v9h-3M7 14h10v7H7z"/></symbol><symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4l13 8-13 8z"/></symbol><symbol id="i-drop" viewBox="0 0 24 24"><path d="M12 3v11M7 10l5 5 5-5M4 20h16"/></symbol><symbol id="i-undo" viewBox="0 0 24 24"><path d="M4 9h10a6 6 0 0 1 0 12H8M8 5L4 9l4 4"/></symbol><symbol id="i-save" viewBox="0 0 24 24"><path d="M5 3h11l3 3v15H5zM8 3v6h7V3M8 21v-7h8v7"/></symbol></svg>
 <header class="top">
-  <div class="brand"><h1>Songwriter Tool Kit</h1><button class="look" id="look" role="switch" aria-checked="false" aria-label="Light mode"><i></i><span id="lookName">Dark</span></button></div>
+  <div class="brand"><svg viewBox="0 0 30 34" aria-hidden="true"><path d="M15 33C9 28 1 17 1 9c0-5 6-8 14-8s14 3 14 8c0 8-8 19-14 24z" fill="#c93423"/><path d="M12 22V9l8-2v12" fill="none" stroke="#fff" stroke-width="2.2"/><circle cx="10" cy="22" r="2.6" fill="#fff"/><circle cx="18" cy="19.5" r="2.6" fill="#fff"/></svg><h1>Songwriter Tool Kit</h1></div>
+  <nav class="tabs" aria-label="Main">
+    <button data-tab="songs"><svg class="i" aria-hidden="true"><use href="#i-note"/></svg>Songs</button>
+    <button data-tab="write"><svg class="i" aria-hidden="true"><use href="#i-pen"/></svg>Write</button>
+    <button data-tab="check"><svg class="i" aria-hidden="true"><use href="#i-tick"/></svg><span>Check<span class="long"> and print</span></span></button>
+    <button data-tab="help"><svg class="i" aria-hidden="true"><use href="#i-ask"/></svg>Help</button>
+  </nav>
   <div class="songbar">
     <select id="pickSong" aria-label="Open a song"></select>
-    <button class="btn" id="newSong">New song</button>
+    <button class="btn" id="newSong" aria-label="New song">New<span class="long"> song</span></button>
     <button class="btn" id="saveSong">Save</button>
     <span id="saveState" role="status"></span>
   </div>
+  <button class="look" id="look" role="switch" aria-checked="false" aria-label="Dark mode" title="Dark mode"><svg class="i" aria-hidden="true"><use href="#i-sun"/></svg></button>
 </header>
-
-<nav class="tabs" aria-label="Main">
-  <button data-tab="songs">Songs</button>
-  <button data-tab="write">Write</button>
-  <button data-tab="check">Check and print</button>
-  <button data-tab="help">Help and lessons</button>
-</nav>
 
 <main>
 
 <div id="g-songs">
 <section id="v-library">
-  <p class="lead">This page shows all your songs. The kit saves them automatically. To sort songs by band or project, enter an artist and an album.</p>
+  <div class="hero">
+    <div><h2>What do you want to write today?</h2>
+      <p>Write your own song, one step at a time. The kit helps with ideas, rhymes and chords.</p>
+      <div class="row-btns" style="margin-top:20px"><button class="btn gold" id="hGo">Continue <span id="hName"></span></button><button class="btn" id="hNew">Start a new song</button><button class="btn" data-guide="first">Show me how</button></div></div>
+    <svg viewBox="0 0 560 300" preserveAspectRatio="xMinYMid slice" aria-hidden="true"><g transform="rotate(-13 200 170)">
+      <path d="M62 158C36 96 88 46 142 74c30 16 52 12 76-4 38-26 90-10 88 32-1 24-26 34-32 52-4 16 20 24 22 50 4 46-54 66-96 40-26-16-42-14-70 6-46 30-92-8-80-56 4-16 14-22 12-36z" transform="translate(8 12)" fill="#8f2115"/>
+      <path d="M62 158C36 96 88 46 142 74c30 16 52 12 76-4 38-26 90-10 88 32-1 24-26 34-32 52-4 16 20 24 22 50 4 46-54 66-96 40-26-16-42-14-70 6-46 30-92-8-80-56 4-16 14-22 12-36z" fill="#9fd9c7"/>
+      <path d="M150 104c34 14 62 4 88-14 20-12 42-2 38 18-4 16-22 26-24 46l14 30c4 30-30 40-58 26-30-14-50-8-70 4-12-26-10-80 12-110z" fill="#f7faf6"/>
+      <path d="M268 142h360v32H268z" fill="#7a4a22"/><path d="M268 142h360v27H268z" fill="#e8b36b"/>
+      <path d="M312 142v27M352 142v27M390 142v27M426 142v27M460 142v27M492 142v27M522 142v27M550 142v27" stroke="#8d97a0" stroke-width="3"/><g fill="#17302a"><circle cx="371" cy="155" r="4"/><circle cx="443" cy="155" r="4"/><circle cx="507" cy="155" r="4"/></g>
+      <g fill="#17302a"><rect x="232" y="128" width="17" height="56" rx="8"/><rect x="180" y="128" width="17" height="56" rx="8"/></g><rect x="120" y="126" width="18" height="60" rx="4" fill="#b9c4c9"/><rect x="120" y="126" width="6" height="60" rx="3" fill="#e9eef0"/>
+      <path d="M128 145h500M128 150h500M128 155h500M128 160h500M128 165h500" stroke="#fff" stroke-width="1.4"/>
+      <g fill="#17302a"><circle cx="196" cy="214" r="9"/><circle cx="224" cy="216" r="9"/></g><g fill="#ffc93c"><circle cx="195" cy="212" r="5"/><circle cx="223" cy="214" r="5"/></g></g></svg>
+  </div>
   <div class="cols">
 <div>
     <div class="panel" id="allSongs">
-      <h2>All songs</h2>
+      <h2>Your songs</h2>
       <div style="display:flex;gap:8px"><input id="lFind" placeholder="Find a song" aria-label="Find a song"><button class="btn" id="lRefresh">Refresh</button></div>
       <p class="small" id="lRefMsg" role="status" style="margin:6px 0 0"></p>
       <div id="libTree"></div>
@@ -387,21 +454,15 @@ td.r,th.r{text-align:right;white-space:nowrap}
   <div class="writer">
     <div class="left">
       <div class="sheet-tabs">
-        <button id="sheetLyr" class="on">Lyric sheet</button>
-        <button id="sheetChords">Chord sheet</button>
-        <button id="sheetHeart">Heart of the song</button>
+        <button id="sheetLyr" class="on">Lyric<span class="long"> sheet</span></button>
+        <button id="sheetChords">Chord<span class="long"> sheet</span></button>
+        <button id="sheetHeart">Heart<span class="long"> of the song</span></button>
         <button id="sheetNotes">Notes</button>
       </div>
-      <div class="paper">
+      <div class="paper pad">
         <textarea id="lyr" spellcheck="true" aria-label="Lyric sheet" placeholder="[Verse 1]&#10;Start writing here, or use the guide..."></textarea>
         <textarea id="notes" spellcheck="true" aria-label="Notes" placeholder="Ideas, titles, lines you might use, the story you want to tell..." hidden></textarea>
         <div id="chordSheet" hidden>
-          <p class="small">Drag a chord to a place above the lyrics. Drag it again to move it.</p>
-          <div class="csbar"><label for="csLook" style="margin:0">Show chords as</label><select id="csLook" class="chlook"><option value="letters">Letters (Bbmaj7)</option><option value="symbols">Music symbols (B♭△7)</option><option value="guitar">Guitar pictures</option><option value="piano">Piano pictures</option></select>
-            <span class="pair"><label for="csStrum" style="margin:0">Strum marks</label><select id="csStrum" class="chstrum"><option value="">Automatic</option><option value="bar">One strum in each bar</option><option value="beat">One strum on each beat</option><option value="half">Two strums on each beat</option><option value="off">Do not show</option></select></span></div>
-          <div class="csbar" id="csPal"></div>
-          <div class="csbar"><input id="csNew" placeholder="Other chord" aria-label="Other chord" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="btn" id="csAdd">Add</button>
-            <button class="btn" data-cs="-1" aria-label="Move chord left">←</button><button class="btn" data-cs="1" aria-label="Move chord right">→</button><button class="btn" data-cs="x">Remove</button><button class="btn" id="csUndo">Undo</button><button class="btn" id="csReset">Reset section</button></div>
           <div class="csbar" id="csPlayer">
             <button class="btn" id="csPrev" aria-label="Back one section" title="Back one section"><svg viewBox="0 0 24 24"><path d="M12 5v14L2 12zM22 5v14l-10-7z"/></svg></button>
             <button class="btn" id="csPlay" aria-label="Play" title="Play"><svg viewBox="0 0 24 24"><path d="M6 4l15 8-15 8z"/></svg></button>
@@ -411,8 +472,13 @@ td.r,th.r{text-align:right;white-space:nowrap}
             <span class="pair"><label for="csSound">Sound</label><select id="csSound"><option value="guitar">Acoustic guitar</option><option value="piano">Piano</option><option value="epiano">Electric piano</option><option value="organ">Organ</option><option value="strings">Strings</option><option value="soft">Soft tone</option></select></span>
             <span class="pair"><label for="csBpm">Speed (BPM)</label><input id="csBpm" type="number" min="30" max="300"></span>
             <span class="small" id="csNow"></span></div>
-          <p class="small" id="csMsg" role="status"></p>
+          <div class="csbar" style="margin-top:14px"><b>Drag a chord above the words</b></div>
+          <div class="csbar"><span class="csbar" id="csPal" style="margin:0"></span><span class="pair"><input id="csNew" placeholder="Other chord" aria-label="Other chord" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="btn" id="csAdd">Add</button></span></div>
+          <div class="csbar" id="csEdit"><span class="small" id="csTip">Click a chord on a line to move it or remove it.</span><button class="btn" data-cs="-1" aria-label="Move chord left">←</button><button class="btn" data-cs="1" aria-label="Move chord right">→</button><button class="btn" data-cs="x">Remove</button><button class="btn" id="csReset">Reset section</button><button class="btn" id="csUndo">Undo</button></div>
+          <p class="small" id="csMsg" role="status" style="margin:4px 0"></p>
           <div id="csBox"></div>
+          <details id="csOpts"><summary>Chord pictures and strum marks</summary><div class="csbar" style="margin-top:0"><span class="pair"><label for="csLook" style="margin:0">Show chords as</label><select id="csLook" class="chlook"><option value="letters">Letters (Bbmaj7)</option><option value="symbols">Music symbols (B♭△7)</option><option value="guitar">Guitar pictures</option><option value="piano">Piano pictures</option></select></span>
+            <span class="pair"><label for="csStrum" style="margin:0">Strum marks</label><select id="csStrum" class="chstrum"><option value="">Automatic</option><option value="bar">One strum in each bar</option><option value="beat">One strum on each beat</option><option value="half">Two strums on each beat</option><option value="off">Do not show</option></select></span></div></details>
         </div>
         <div class="heart" id="heart" hidden>
           <p class="small">These questions define the meaning of the song. Claude reads your answers. Give true details to get better help. All questions are optional.</p>
@@ -431,9 +497,10 @@ td.r,th.r{text-align:right;white-space:nowrap}
       </div>
     </div>
     <div class="right">
-      <div class="seg tools" role="group" aria-label="Writing tools">
-        <button data-tool="guide">Guide</button><button data-tool="chat">Chat</button><button data-tool="ideas">Ideas</button><button data-tool="rhymes">Rhymes</button><button data-tool="chords">Chords</button><button data-tool="backwards">Build backwards</button><button data-tool="suggest">Suggestor</button>
+      <div class="tools" role="group" aria-label="Writing tools">
+        <button data-tool="guide"><svg class="i" aria-hidden="true"><use href="#i-steps"/></svg>Guide</button><button data-tool="chat"><svg class="i" aria-hidden="true"><use href="#i-chat"/></svg>Chat</button><button data-tool="ideas"><svg class="i" aria-hidden="true"><use href="#i-bulb"/></svg>Ideas</button><button data-tool="rhymes"><svg class="i" aria-hidden="true"><use href="#i-ear"/></svg>Rhymes</button><button data-tool="chords"><svg class="i" aria-hidden="true"><use href="#i-grid"/></svg>Chords</button><button data-tool="backwards"><svg class="i" aria-hidden="true"><use href="#i-back"/></svg>Build backwards</button><button data-tool="suggest"><svg class="i" aria-hidden="true"><use href="#i-star"/></svg>Suggestor</button>
       </div>
+<div class="toolbar"><h2 id="toolName"></h2><button class="btn" id="toolHelp"><svg class="i" aria-hidden="true"><use href="#i-ask"/></svg>Show me how</button></div>
 <section id="v-guide">
   <ol class="steps" id="gSteps" aria-label="Steps"></ol>
   <div class="panel" id="gBox">
@@ -447,7 +514,6 @@ td.r,th.r{text-align:right;white-space:nowrap}
   <p class="note-bold">You can complete the Guide without Claude. The help buttons use your normal Claude usage.</p>
 </section>
       <div class="panel chat" id="v-chat">
-      <h2>Ask Claude</h2>
       <p class="small">Claude can read your lyrics, notes and Heart of the song. Claude asks questions first. It does not change your words unless you tell it to.</p>
       <p class="small" id="writingAs"></p>
       <div class="msgs" id="msgs"></div>
@@ -618,7 +684,7 @@ td.r,th.r{text-align:right;white-space:nowrap}
   <p class="small">The kit finds rhymes by sound. The sounds come from the CMU Pronouncing Dictionary. Click a word to see its rhymes. Near rhymes have the same vowel sound but a different end sound.</p>
 </section>
 <section id="v-chords">
-  <p class="lead">Use any chords you want. Type them, build them, or start with a ready-made set.</p>
+  <p class="lead">You can use any chords. Type them, build them, or start with a ready-made set.</p>
   <div class="panel">
     <h2>Your chords</h2>
     <label for="cBox">Type chords with a space between them</label>
@@ -699,23 +765,26 @@ td.r,th.r{text-align:right;white-space:nowrap}
 
 <div id="g-help">
 <section id="v-help">
-  <h2 style="font-size:26px">Help and lessons</h2>
-  <p class="lead">Short lessons first, then how each part of the kit works.</p>
-  <div class="helpcols">
-    <div class="helpside">
-      <label for="helpFind" style="margin-top:0">Find a topic</label><input id="helpFind" type="search" placeholder="chorus, rhyme, undo" autocomplete="off">
-      <p class="small" id="helpCount" role="status" style="margin:6px 0"></p>
-      <button class="btn quiet" id="helpAll">Open every topic</button>
-      <details id="helpList"><summary>All topics</summary><div id="helpToc"></div></details>
-    </div>
+  <div id="helpHome">
+    <h2>What do you want to do?</h2>
+    <p class="lead" style="margin:4px 0 0">Choose one. The kit shows you each step and points to the button.</p>
+    <div class="helpfind"><input id="helpFind" type="search" placeholder="Find help: chorus, rhyme, undo" aria-label="Find help" autocomplete="off"><p class="small" id="helpCount" role="status" style="margin:6px 0"></p></div>
+    <div class="howto" id="howList"></div>
+    <div class="row-btns" style="margin:0 0 14px"><h2>Lessons and answers</h2><button class="btn quiet" id="helpAll">Open all</button></div>
     <div id="helpBody"></div>
   </div>
+  <div id="helpOne" hidden></div>
 </section>
 </div>
 
 </main>
 
-<footer class="credit"><span>Songwriter Tool Kit, version 0.21 (beta)</span><span>Created by Christopher Rowe</span></footer>
+<div id="coach" role="region" aria-label="Step by step help" hidden>
+  <small id="coachAt"></small><p id="coachSay" aria-live="polite"></p>
+  <div class="row-btns" style="margin:0"><button class="btn" id="coachBack">Back</button><button class="btn gold" id="coachNext">Next step</button><button class="btn" id="coachX" style="margin-left:auto">Close</button></div>
+</div>
+
+<footer class="credit"><span>Songwriter Tool Kit, version 0.30 (beta)</span><span>Created by Christopher Rowe</span></footer>
 
 <script>
 {
@@ -890,6 +959,7 @@ function openSong(id){
 }
 
 function loadIntoPage(){
+  pullHeads();
   chatRest();
   $('lyr').value = cur.lyrics; $('notes').value = cur.notes; $('howSung').value = cur.howSung;
   $('bpm').value = cur.bpm; $('beats').value = cur.beats; $('unit').value = cur.unit; $('target').value = cur.target;
@@ -982,7 +1052,7 @@ async function connectAccount(){
 $('pickSong').addEventListener('change', () => { if(dirty) saveLocal(); openSong($('pickSong').value); });
 $('newSong').addEventListener('click', () => {
   const s = blankSong();
-  if(cur){ s.artist = cur.artist; s.album = cur.album; s.chordLook = cur.chordLook; }
+  if(cur){ s.artist = cur.artist; s.album = cur.album; s.chordLook = cur.chordLook; s.sound = cur.sound; s.strum = cur.strum; }
   songs[s.id] = s; openSong(s.id); show('guide');
 });
 $('saveSong').addEventListener('click', saveSong);
@@ -1010,7 +1080,10 @@ $('lDel').addEventListener('click', async () => {
 });
 $('lFind').addEventListener('input', drawLibrary);
 
+$('hNew').addEventListener('click', () => $('newSong').click());
+$('hGo').addEventListener('click', () => show('guide'));
 function drawLibrary(){
+  $('hName').textContent = cur ? songLabel(cur) : '';
   const q = $('lFind').value.trim().toLowerCase();
   const tree = {};
   sortedSongs().forEach(s => {
@@ -1045,7 +1118,7 @@ $('libTree').addEventListener('click', e => {
 /* ---------- light and dark ---------- */
 function setLook(light){
   if(light) document.documentElement.dataset.look = 'light'; else delete document.documentElement.dataset.look;
-  $('look').setAttribute('aria-checked', light); $('lookName').textContent = light ? 'Light' : 'Dark';
+  $('look').setAttribute('aria-checked', !light);
 }
 setLook(document.documentElement.dataset.look === 'light');
 $('look').addEventListener('click', () => {
@@ -1073,6 +1146,7 @@ function show(t){
   toolNames.forEach(v => $('v-' + v).hidden = !(curTab === 'write' && v === tool));
   pressed('[data-tool]', b => b.dataset.tool === tool);
   if(toolNames.includes(t)) side('tools');
+  $('toolName').textContent = document.querySelector(`[data-tool="${tool}"]`).textContent;
   drawTab();
   if(was !== curTab) window.scrollTo(0, 0);
   history.replaceState(null, '', '#' + (curTab === 'write' ? tool : curTab));
@@ -1093,12 +1167,19 @@ function drawTab(){
 function pressed(q, yes){ document.querySelectorAll(q).forEach(b => { b.classList.toggle('on', yes(b)); b.setAttribute('aria-pressed', yes(b)); }); }
 // small screens show the lyrics or the tools, not both
 function side(w){ $('g-write').dataset.side = w; pressed('.side button', b => b.dataset.side === w); }
-document.querySelector('nav.tabs').addEventListener('click', e => { const b = e.target.closest('[data-tab]'); if(b) show(b.dataset.tab); });
+document.querySelector('nav.tabs').addEventListener('click', e => { const b = e.target.closest('[data-tab]'); if(!b) return; if(b.dataset.tab === 'help') openHow(''); show(b.dataset.tab); });
 document.querySelector('.side').addEventListener('click', e => { const b = e.target.closest('button'); if(!b) return; side(b.dataset.side); if(b.dataset.side === 'tools') show(tool); });
 document.querySelector('.tools').addEventListener('click', e => { const b = e.target.closest('[data-tool]'); if(b) show(b.dataset.tool); });
 
 /* ---------- write: notepad ---------- */
-$('lyr').addEventListener('input', () => { cur.lyrics = $('lyr').value; writeCount(); changed(); });
+$('lyr').addEventListener('input', () => {
+  // keep the Guide's box the same as the sheet, unless there's a draft in it
+  const box = tool === 'guide' && $('gText'), l = steps(), sec = l[stepNow(l)].sec, was = sec && linesOf(sec);
+  cur.lyrics = $('lyr').value;
+  if(box && !box.disabled && box.value.trim() === was){ box.value = linesOf(sec); delete cur.drafts[sec]; }
+  writeCount(); changed();
+});
+$('lyr').addEventListener('change', () => { if(pullHeads() && tool === 'guide') drawGuide(); });
 $('howSung').addEventListener('input', () => { cur.howSung = $('howSung').value; changed(); });
 $('notes').addEventListener('input', () => { cur.notes = $('notes').value; writeCount(); changed(); });
 function sheet(which){
@@ -2769,6 +2850,7 @@ function mixed(name){
   return new Set(x.secs.filter(s => s.head >= 0 && s.sung.length && same(s.name, name)).map(s => s.sung.map(i => x.lines[i].trim()).join('\n'))).size > 1;
 }
 function drawGuide(){
+  pullHeads();
   const list = steps(), at = stepNow(list), s = list[at];
   $('gSteps').innerHTML = list.map((g,i) => `<li><button data-step="${i}" class="${stepDone(g) ? 'did' : ''}${i === at ? ' on' : ''}"${i === at ? ' aria-current="step"' : ''}>${i+1}. ${esc(g.name)}</button></li>`).join('') + `<li><select id="gQuick" aria-label="Add a section"><option value="">+ Add a section</option>${partKinds.filter(k => !noWords(k)).map(k => `<option>${k}</option>`).join('')}</select></li>`;
   $('gTitle').textContent = s.title;
@@ -2905,6 +2987,25 @@ function splitUp(name){
   });
   changed(); drawGuide();
   $('gMsg').textContent = 'Each version now has its own name and step.';
+}
+// a section typed on the sheet, or put there by Claude, goes in the plan too
+let seen = {id:'', names:[]};
+function pullHeads(){
+  const now = headed().map(s => s.name), old = seen.names, times = (l, n) => l.filter(x => same(x, n)).length;
+  const check = cur.shape && seen.id === cur.id;
+  seen = {id:cur.id, names:now};
+  if(!check || now.join('|') === old.join('|')) return false;
+  const l = cur.shape.slice();
+  now.forEach((n,i) => {
+    if(times(now.slice(0, i+1), n) <= Math.max(times(old, n), times(l, n))) return;
+    const was = old[i], at = was && now.length === old.length && !times(now, was) ? l.findIndex(x => same(x, was)) : -1;
+    if(at >= 0){ l[at] = n; return; }   // only the name changed
+    const j = i ? l.map(x => same(x, now[i-1])).lastIndexOf(true) : -1;
+    l.splice(j < 0 && i ? l.length : j + 1, 0, n);
+  });
+  if(l.join('|') === cur.shape.join('|')) return false;
+  cur.shape = l; changed();
+  return true;
 }
 // put a [name] on the sheet for everything in the plan. a repeat gets the words too
 function addHeads(){
@@ -3479,7 +3580,8 @@ function drawSheet(){
   $('csSound').value = cur.sound;
   if($('csBpm') !== document.activeElement) $('csBpm').value = cur.bpm;
   csPlaying.list = songBeats(); drawPlayer();
-  document.querySelectorAll('[data-cs]').forEach(b => b.disabled = !csSel);
+  document.querySelectorAll('[data-cs]').forEach(b => b.hidden = b.disabled = !csSel);
+  $('csReset').hidden = !csSel; $('csTip').hidden = !!csSel; $('csUndo').hidden = !csOld.length;
   $('csReset').disabled = !csSel || !cur.placed[csParts[csSel.p].key];
   $('csUndo').disabled = !csOld.length;
 }
@@ -3748,9 +3850,11 @@ const spots = {
 };
 toolNames.forEach(t => spots.write[t] = ['.tools', () => show(t)]);
 
+// the top bar only sticks on bigger screens
+const topBar = () => innerWidth > 700 ? document.querySelector('.top').offsetHeight : 60;
 function jumpTo(el){
   if(!el) return;
-  const top = el.getBoundingClientRect().top + scrollY - document.querySelector('nav.tabs').offsetHeight - 14;
+  const top = el.getBoundingClientRect().top + scrollY - topBar() - 14;
   window.scrollTo(0, Math.max(0, top));
   document.querySelectorAll('.here').forEach(x => x.classList.remove('here')); void el.offsetWidth; el.classList.add('here');
   setTimeout(() => el.classList.remove('here'), 1600);
@@ -3766,38 +3870,204 @@ document.addEventListener('click', e => {
   goSpot(...b.dataset.spot.split('.'));
 });
 
-/* ---------- help ---------- */
+/* ---------- step by step help ---------- */
+// # title | id | icon | about, then steps: 1. words || spot | what to point at | which Guide step. * is a note
+const howText = `# Write my first song | first | steps | Start here. The Guide asks for one thing at a time.
+1. Type one sentence about your song. Then press **Next**. || write.guide | #g-premise | Idea
+2. Type a title. You can change it later. || write.guide | #g-hook | Title
+3. Choose a section, such as Verse. Then press **Add**. Do this for each section that you want. || write.guide | #gKind | Plan
+4. Open the step for one section. Type your words in the box. Then press **Add to lyric sheet**. || write.guide | #gText, #gSteps | *
+5. Do the same for the other sections. The buttons at the top show all the steps. || write.guide | #gSteps
+6. Open **Finish**. The kit shows what is not written and what you can do next. || write.guide | #gSteps li:nth-last-child(2) button | Finish
+* You can open the steps in any order. To go past a step, press **Skip this step**.
+* If you need help with a section, press **Ask me questions**. This button uses your Claude usage.
+
+# Add sections to my song | plan | note | Verse, chorus, bridge, intro, or your own names.
+1. Open the **Plan** step. || write.guide | #gSteps li:nth-child(3) button | Plan
+2. Choose a section. Then press **Add**. The name goes on the lyric sheet in [square brackets]. || write.guide | #gKind | Plan
+3. To use your own name, type it here. Then press the **Add** button next to it. || write.guide | #gOwn | Plan
+4. To move a section, press an arrow. The words move with it. To remove a section, press ×. || write.guide | .parts, #gKind | Plan
+5. If you want a ready-made plan, choose one here. It replaces your plan, but your words stay. || write.guide | #gShape | Plan
+* A second chorus gets the name Chorus 2, and it has its own words. To use the same words again, choose **Chorus again** in the list.
+* **Make different** gives one repeat its own words.
+* You can also add a section from any step. Use **+ Add a section** next to the step buttons.
+* If you type a section name on the lyric sheet in [square brackets], the kit adds it to the plan.
+* If you remove a section that has words, the words stay on the lyric sheet.
+
+# Write on the lyric sheet | sheet | pen | Type your words like on paper.
+1. Open the **Lyric sheet**. || write.lyrics | #sheetLyr
+2. Type a section name in square brackets, such as [Verse 1]. Then type the words below it. || write.lyrics | #lyr
+3. Open **Heart of the song**. Tell what the song is about. Claude uses this to help you. || write.heart | #sheetHeart
+4. Put other ideas in **Notes**. || write.notes | #sheetNotes
+* The kit saves your song automatically.
+* If a section name has no brackets, press **Add the brackets** below the sheet.
+
+# Find a rhyme | rhyme | ear | Type a word. See the words that rhyme.
+1. Open **Rhymes**. || write.rhymes | [data-tool=rhymes]
+2. Type a word. || write.rhymes | #rword
+3. Look at the perfect rhymes first. Then look at the near rhymes. Click a word to see its rhymes. || write.rhymes | #rout
+4. If a word is missing, add it here with a word that sounds the same. || write.rhymes | #mwWord
+* Write a true line first. Then look for the rhyme.
+
+# Choose chords | chords | grid | Use any chords, or start with a ready-made set.
+1. Open **Chords**. || write.chords | [data-tool=chords]
+2. Type your chords with a space between them. Example: G D/F# Em7 Cadd9. || write.chords | #cBox
+3. If you do not know any chords, choose a mood and click a ready-made set. || write.chords | #cMood
+4. Press **Play it** to hear the chords. || write.chords | #cPlay
+5. Choose which section uses these chords. Then press **Use**. || write.chords | #cFor
+* To build a chord, choose its letter, type and bass note. Then press **Add this chord**.
+* To use different chords in one verse, choose that verse. Example: Verse 3.
+* The kit does not have a picture or a sound for some rare chords. You can still use and print them.
+
+# Put chords above the words | place | drop | Drag a chord to any spot on a line.
+1. Open the **Chord sheet**. || write.place | #sheetChords
+2. Drag a chord from here to a place above the words. || write.place | #csPal
+3. If a chord is not in the list, type it here and press **Add**. || write.place | #csNew
+4. To move a chord, drag it along the line. You can also click it and press ← or →. || write.place | #csBox
+5. To delete a chord, click it. Then press **Remove**. || write.place | #csEdit
+6. Open this to show guitar or piano pictures, or to change the strum marks. || write.place | #csOpts
+* You can also click a chord in the list and then click a word.
+* If you make a mistake, press **Undo**.
+* **Reset section** puts back the chord set of that section.
+* The print page uses the same look.
+
+# Play my song | play | play | Hear the chords and follow the words.
+1. Open the **Chord sheet**. Your song must have chords. || write.place | #sheetChords
+2. Choose a sound, such as Acoustic guitar or Piano. The kit plays one chord. || write.place | #csSound
+3. Set the speed. Slow songs are about 60 to 80 BPM. || write.place | #csBpm
+4. Press the play button. The kit shows the line and the chord that it plays. || write.place | #csPlay
+5. Use these buttons to go back one section, pause, stop, or go forward one section. || write.place | #csPlayer
+* Each / mark next to a chord is one strum. A space shows a new bar.
+* A line with no chords continues the last chord.
+* The kit plays the chords only. It does not sing the lyrics.
+* If you do not hear the song, check the volume. On a phone, also check that silent mode is off.
+
+# Ask Claude for help | claude | chat | Get questions, ideas and honest notes.
+1. Open **Chat**. || write.chat | [data-tool=chat]
+2. Type your question. Then press **Send**. || write.chat | #chatIn
+3. Read the answer. To use some lines, press **Add to lyric sheet** below the answer. || write.chat | #msgs
+* Claude can read your lyrics, notes and Heart of the song.
+* Each message uses your normal Claude usage.
+
+# Get an idea when I am stuck | ideas | bulb | Start from an empty page.
+1. Open **Ideas**. Then choose a tool from this list. || write.ideas | #idTool
+2. Type your information in the box. || write.ideas | #idA
+3. Press **Go**. || write.ideas | #idGo
+4. Put the results that you like in your notes. || write.ideas | #idNote
+* If your page is empty, start with **I'm stuck, give me blanks to fill in**.
+
+# Get notes on my lyrics | suggest | star | Choose how much help you want.
+1. Open **Suggestor**. Choose the full song, one section or some lines. || write.suggest | [data-scope=song]
+2. Choose how much help you want. **Just give me notes** does not write lines for you. || write.suggest | #sgMode
+3. Press **Suggest**. || write.suggest | #sgGo
+4. Read the result. New words are red. To accept it, press **Use this suggestion**. || write.suggest | #sgUse
+* Your lyrics do not change until you press **Use this suggestion**.
+
+# Write the last line first | backwards | back | Build a section from its best line.
+1. Open **Build backwards**. Then choose a section. || write.backwards | #bkSec
+2. Type the last line. || write.backwards | #bkLast
+3. Tell what happens in plain words. Do not use rhymes. || write.backwards | #bkPlain
+4. Press **Cut it into lines** or **Write my own lines**. Then change the lines that you do not like. || write.backwards | #bkGo
+5. Press **Add to my lyrics and lock it**. || write.backwards | #bkUse
+* The Claude tools do not change a locked section. To unlock it, go to **Finished sections**.
+
+# Check my lyrics | check | tick | Find lines that are hard to sing.
+1. Open **Check and print**. The number next to each line is its syllable count. || check.lines | #sheet
+2. Read the red notes. They are only advice. You can ignore them. || check.lines | #sheet
+3. Read the **Feel check**. It finds overused phrases and vague words. || check.feel | #ckFeel
+4. Set the speed to see how long the song is. || check.length | #bpm
+* Lines with the same letter on the right rhyme. A * shows a near rhyme.
+
+# Print or share my song | print | print | Make a clean page with chords.
+1. Open **Check and print**. Then go to **Print or share**. || check.print | #printBtns
+2. Choose if the page shows chords, and how they look. || check.print | #prChords
+3. Press **Save a page to print**. Then open the file and print it. || check.print | #prGo
+4. To put the song in a document or a message, press **Copy the page**. Then paste it. || check.print | #prCopy
+* The copied page does not have strum marks. The printed page has them.
+
+# Save, copy or delete a song | songs | save | Keep all your songs in order.
+1. Open **Songs**. Click a song to open it. || songs.all | #libTree
+2. Type a title, an artist and an album to sort your songs. || songs.this | #lTitle
+3. Press **Make a copy** to try something new and keep the first song. || songs.this | #lDup
+4. To delete the song, press **Delete this song** two times. || songs.this | #lDel
+* The kit saves automatically. To save immediately, press **Save** at the top.
+
+# Get old words back | undo | undo | Go to an earlier version of a song.
+1. If the tool shows an **Undo** button, press it. || write.lyrics | #lyr
+2. If there is no **Undo** button, open **Versions** on the Songs page. || songs.versions | #verBox
+3. Press **View** to read an older version. Press **Restore** to use it. || songs.versions | #vList
+4. Before you make a large change, save your own version here. || songs.versions | #vLabel
+* The kit saves a version before a tool changes your lyrics.
+`;
+const say = t => esc(t).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
+const howTo = howText.trim().split(/\n(?=# )/).map(t => {
+  const [head, ...rest] = t.split('\n').filter(Boolean), [title, id, icon, about] = head.slice(2).split(' | ');
+  return {title, id, icon, about, notes:rest.filter(l => l[0] === '*').map(l => l.slice(2)), steps:rest.filter(l => l[0] !== '*').map(l => {
+    const [words, where] = l.replace(/^\d+\. /, '').split(' || '), [spot, el, at] = where.split(' | ');
+    return {words, spot, el, at};
+  })};
+});
+const iconOf = n => `<svg class="i" aria-hidden="true"><use href="#i-${n}"/></svg>`;
+let howOpen = '', coach = null;   // coach = {g, n} while it's walking somebody through
+function drawHow(){
+  $('howList').innerHTML = howTo.map(g => `<button data-guide="${g.id}">${iconOf(g.icon)}<b>${esc(g.title)}</b><small>${esc(g.about)}</small></button>`).join('');
+}
+function openHow(id){
+  const g = howTo.find(x => x.id === id);
+  howOpen = g ? id : '';
+  $('helpHome').hidden = !!g; $('helpOne').hidden = !g;
+  if(!g) return;
+  $('helpOne').innerHTML = `<button class="btn quiet" data-guide="">← All help</button><h2 tabindex="-1">${esc(g.title)}</h2><p class="lead" style="margin:4px 0 12px">${esc(g.about)}</p>
+    <button class="btn hot" data-coach="${g.id},0">Walk me through it</button>
+    <ol class="walk">${g.steps.map((s,i) => `<li><span>${say(s.words)}</span><button class="btn" data-coach="${g.id},${i}" aria-label="Show me step ${i+1}">Show me</button></li>`).join('')}</ol>
+    ${g.notes.length ? '<h3>Good to know</h3>' + g.notes.map(n => `<p class="hbox">${say(n)}</p>`).join('') : ''}`;
+  $('helpOne').querySelector('h2').focus({preventScroll:true});
+}
+function unmark(){ document.querySelectorAll('.coached').forEach(x => x.classList.remove('coached')); }
+function coachTo(id, n){
+  const g = howTo.find(x => x.id === id), s = g.steps[n], [tab, k] = s.spot.split('.');
+  coach = {id, n}; unmark();
+  if(tab === 'write' && s.at){
+    const first = steps().find(x => x.sec);
+    cur.at = s.at === '*' ? (first ? first.name : 'Plan') : s.at;
+  }
+  show(tab);
+  const how = [].concat(spots[tab][k]); if(how[1]) how[1]();
+  if(s.el === '#csOpts') $('csOpts').open = true;
+  $('coach').hidden = false; document.body.classList.add('coaching');
+  $('coachAt').textContent = `${g.title}: step ${n+1} of ${g.steps.length}`;
+  $('coachSay').innerHTML = say(s.words);
+  $('coachBack').disabled = !n; $('coachNext').textContent = n < g.steps.length - 1 ? 'Next step' : 'Done';
+  // use the first one that's on the screen
+  const el = s.el.split(', ').flatMap(q => [...document.querySelectorAll(q)]).find(x => x.getClientRects().length);
+  if(!el) return;
+  el.classList.add('coached');
+  const r = el.getBoundingClientRect(), room = innerHeight - topBar() - $('coach').offsetHeight - 40;
+  window.scrollTo(0, Math.max(0, r.top + scrollY - topBar() - Math.max(20, (room - r.height) / 2)));
+}
+function coachEnd(){ coach = null; unmark(); $('coach').hidden = true; document.body.classList.remove('coaching'); }
+$('coachNext').addEventListener('click', () => { if(coach.n < howTo.find(g => g.id === coach.id).steps.length - 1) coachTo(coach.id, coach.n + 1); else coachEnd(); });
+$('coachBack').addEventListener('click', () => coachTo(coach.id, coach.n - 1));
+$('coachX').addEventListener('click', coachEnd);
+document.addEventListener('keydown', e => { if(e.key === 'Escape' && coach) coachEnd(); });
+document.addEventListener('click', e => {
+  const c = e.target.closest('[data-coach]'), g = e.target.closest('[data-guide]');
+  if(c){ const [id, n] = c.dataset.coach.split(','); coachTo(id, +n); $('coachNext').focus({preventScroll:true}); }
+  else if(g){ show('help'); openHow(g.dataset.guide); window.scrollTo(0, 0); }
+});
+const toolHow = {guide:'first', chat:'claude', ideas:'ideas', rhymes:'rhyme', chords:'chords', backwards:'backwards', suggest:'suggest'};
+$('toolHelp').addEventListener('click', () => { coachTo(toolHow[tool], 0); });
+drawHow();
+
+/* ---------- lessons and the rest of help ---------- */
 // = starts a part, # starts a topic, then plain lines, 1. steps, - lists, ! warnings and * notes
 const helpText = `= start | Start here
 # What this kit does |
-It helps you write your own songs, from the first idea to a page you can print. It doesn't make audio.
+It helps you write your own songs, from the first idea to a page you can print. It plays your chords, but it does not sing.
 - **Songs** keeps all your songs.
 - **Write** has your lyric sheet and the tools.
 - **Check and print** finds rough spots and makes a clean page.
-- **Help and lessons** is this page.
-
-# Write your first song | write.guide
-1. Open **Write**. Then open **Guide**.
-2. Do the steps in order. Each step has a short lesson and an example.
-3. Type your words in the box.
-4. If you need help, press **Ask me questions**.
-5. Press **Add to lyric sheet** to go to the next step.
-* You can open the steps in any order. To go past a step, press **Skip this step**.
-
-# Plan the sections of your song | write.guide
-1. In the **Guide**, open **Plan**.
-2. Choose a section. Then press **Add**. Do this for each section of your song. The kit puts the section name on the lyric sheet in [square brackets]. Write your words below the name.
-3. To repeat a section with the same words, choose it below **Repeat with the same words**.
-4. To move a section, press an arrow. The words move with it.
-5. To remove a section, press ×.
-6. Open **Finish**. Then press **Arrange the lyric sheet**.
-* To add a section quickly, use **+ Add a section** next to the step buttons. You can add as many as you need.
-* Each section can have different words. To change one repeat, open **Plan** and press **Make different**. Example: Chorus becomes Chorus 2.
-* To use a ready-made plan, choose one below **Use a common plan (optional)**. It replaces the plan that you have. Your words stay on the lyric sheet.
-* You can use any sections, in any order. If you do not want sections, write directly on the lyric sheet.
-* To use your own section name, type it below **Or type your own section name**. Then press **Add**.
-* If you remove a section that has words, the words stay on the lyric sheet.
-* When you arrange the lyric sheet, the kit numbers the verses in their new order.
+- **Help** is this page.
 
 # Which buttons use Claude? |
 These tools use your normal Claude usage: the Guide help buttons, Chat, Ideas, Build backwards and the Suggestor.
@@ -3874,99 +4144,7 @@ If a section name has no brackets, press **Add the brackets**.
 # Heart of the song | write.heart
 These questions define the meaning of the song. Give true details to get better help from Claude. All questions are optional.
 
-# Chat | write.chat
-Ask Claude a question about your song. Claude can read your lyrics and notes. Claude asks you questions first, because you know the story.
-To put an answer on the lyric sheet, press **Add to lyric sheet**.
-
-# Ideas | write.ideas
-1. Choose a tool from the list.
-2. Type your information in the box.
-3. Press **Go**.
-* If your page is empty, start with **I'm stuck, give me blanks to fill in**.
-
-# Rhymes and My words | write.rhymes
-Type a word to see its rhymes. Click a rhyme to see the rhymes for that word.
-If a word is missing, add it below **My words**. Also type a word that sounds the same.
-
-# Chord helper | write.chords
-You can use any chords.
-1. Type your chords in the box, with a space between them. Example: G D/F# Em7 Cadd9.
-2. To build a chord, choose its letter, type and bass note. Then press **Add this chord**.
-3. Press **Play it** to hear the chords.
-4. Choose a section below **Use these chords for**. Then press **Use**.
-* **Ready-made sets** puts a common set of chords in the box. You can change it.
-* To use different chords in one verse, choose that verse. Example: Verse 3.
-* The kit does not have a picture or a sound for some rare chords. You can still use and print them.
-The print page shows the chords above your words.
-
-# Place chords above the words | write.place
-1. Open **Chord sheet**, next to **Lyric sheet**.
-2. Drag a chord from the top to a place above the lyrics.
-3. To move a chord, drag it along the line or to a different line.
-4. To move it one letter, click the chord. Then press ← or →.
-5. To delete it, click the chord. Then press **Remove**.
-* **Show chords as** changes how the chords look. Choose letters, music symbols, guitar pictures or piano pictures. The print page uses the same choice.
-* If a chord is not in the list, type it in the **Other chord** box and press **Add**.
-* You can also click a chord and then click a word.
-* If you make a mistake, press **Undo**.
-* **Reset section** puts back the chord set of that section.
-
-# Play and strum your song | write.place
-1. Open **Chord sheet**.
-2. Set the **Speed (BPM)**.
-3. Choose a **Sound**, such as Acoustic guitar or Piano. The kit plays one chord so that you can hear it.
-4. Press the play button. The kit plays the chords and shows the line that you sing.
-5. To stop for a moment, press the pause button. To go back to the start, press the stop button.
-6. To move to a different section, press the back button or the forward button.
-* Each / mark next to a chord is one strum. A space shows a new bar. To change the marks, use **Strum marks**. The kit plays the same strums.
-* Copy the page does not copy the strum marks. The printed page shows them.
-* The kit plays the chords only. It does not sing the lyrics.
-* A line with no chords continues the last chord.
-* If you do not hear the song, check the volume. On a phone, also check that silent mode is off.
-
-# Build backwards | write.backwards
-With this tool, you write the last line of a section first.
-1. Choose a section.
-2. Type the last line.
-3. Tell what happens in plain words. Do not use rhymes.
-4. Press **Cut it into lines** or **Write my own lines**.
-5. Change the lines that you do not like.
-6. Press **Add to my lyrics and lock it**.
-The Claude tools do not change a locked section. To unlock it, go to **Finished sections**.
-
-# Suggestor | write.suggest
-1. Choose the full song, one section or some lines.
-2. Choose how much help you want.
-3. Press **Suggest**.
-4. To accept the result, press **Use this suggestion**.
-- **Just give me notes:** Claude gives advice. Claude does not write lines.
-- **Light touch:** Claude changes a few words.
-- **Add missing parts:** Claude writes new sections. Your lines do not change.
-- **Rewrite it:** Claude can change all the words in your selection.
-New words are red.
-
-= checking | Check and print
-# Read the red notes | check.lines
-The number on the left is the syllable count. The letter on the right shows the rhyme. Lines with the same letter rhyme. A * shows a near rhyme.
-The red notes are only advice. You can ignore them.
-
-# Speed and length | check.length
-Type the speed of your song in BPM. The kit uses this number to calculate the length of the song. If you do not know the speed, use 120.
-
-# Print or share | check.print
-1. Open **Check and print**. Then go to **Print or share**.
-2. Select or clear **Show chords**. Then choose letters, music symbols or pictures.
-3. Press **Save a page to print**.
-4. Open the file and print it.
-* To put the song in a document, press **Copy the page**. Then paste it.
-
 = fix | Fix a problem
-# Some words are missing | songs.versions
-1. If the tool shows an **Undo** button, press it.
-2. If there is no **Undo** button, open **Versions** on the Songs tab.
-3. Press **View** to read an older version.
-4. Press **Restore** to use that version.
-
 # A Claude button does not work |
 1. Make sure that you opened the kit in Claude.
 2. If the message says "too many requests," wait one minute. Then try again.
@@ -3983,8 +4161,8 @@ The kit starts with a small word list. The **Rhymes** page shows a reminder unti
 3. When Claude is done, reload the kit.
 `;
 function drawHelp(){
-  const mark = t => esc(t).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
-  let html = '', toc = '', part = '', list = '', n = 0, topic = false;
+  const mark = say;
+  let html = '', part = '', list = '', n = 0, topic = false;
   const shut = () => { if(list) html += `</${list}>`; list = ''; };
   const end = () => { shut(); if(topic) html += '</details>'; topic = false; };
   helpText.trim().split('\n').forEach(l => {
@@ -3992,10 +4170,9 @@ function drawHelp(){
     if(l[0] === '='){
       end();
       const [id, name] = l.slice(1).split('|').map(x => x.trim());
-      if(part){ html += '<p><button class="btn quiet" data-helptop>Back to the list</button></p></section>'; toc += '</div>'; }
+      if(part) html += '</section>';
       part = id;
       html += `<section class="hpart"><h2 id="h-${id}">${esc(name)}</h2>`;
-      toc += `<div class="tpart"><b>${esc(name)}</b>`;
       return;
     }
     if(l[0] === '#'){
@@ -4003,7 +4180,6 @@ function drawHelp(){
       const [name, to] = l.slice(1).split('|').map(x => x.trim());
       n++; topic = true;
       html += `<details class="ht" id="ht${n}" tabindex="-1"><summary><h3>${esc(name)}</h3></summary>${to ? '<p>' : ''}${to ? `<button class="btn" data-spot="${to}" aria-label="Open: ${esc(name)}">Open it</button></p>` : ''}`;
-      toc += `<button data-topic="${n}">${esc(name)}</button>`;
       return;
     }
     const step = l.match(/^(\d+)\. (.*)/), item = l.match(/^- (.*)/), box = l.match(/^([!*]) (.*)/);
@@ -4014,31 +4190,24 @@ function drawHelp(){
     else html += `<p>${mark(l)}</p>`;
   });
   end();
-  $('helpBody').innerHTML = html + '<p><button class="btn quiet" data-helptop>Back to the list</button></p></section>';
-  $('helpToc').innerHTML = toc + '</div>';
-  $('helpList').open = innerWidth > 860;
+  $('helpBody').innerHTML = html + '</section>';
 }
 drawHelp();
 $('helpFind').addEventListener('input', () => {
   const q = $('helpFind').value.trim().toLowerCase().split(/\s+/).filter(Boolean);
   let n = 0;
-  document.querySelectorAll('#helpBody .ht').forEach(a => { const ok = q.every(w => a.textContent.toLowerCase().includes(w)); a.hidden = !ok; if(ok) n++; if(!q.length) a.open = false; document.querySelector(`[data-topic="${a.id.slice(2)}"]`).hidden = !ok; });
+  howTo.forEach((g,i) => { const all = [g.title, g.about, ...g.steps.map(s => s.words), ...g.notes].join(' ').toLowerCase(), ok = q.every(w => all.includes(w)); $('howList').children[i].hidden = !ok; if(ok) n++; });
+  document.querySelectorAll('#helpBody .ht').forEach(a => { const ok = q.every(w => a.textContent.toLowerCase().includes(w)); a.hidden = !ok; if(ok) n++; if(!q.length) a.open = false; });
   document.querySelectorAll('.hpart').forEach(p => p.hidden = !p.querySelector('.ht:not([hidden])'));
-  document.querySelectorAll('.tpart').forEach(p => p.hidden = !p.querySelector('button:not([hidden])'));
-  if(q.length && n <= 4) document.querySelectorAll('#helpBody .ht:not([hidden])').forEach(a => a.open = true);
-  $('helpCount').textContent = !q.length ? '' : n ? `${n} topic${n > 1 ? 's' : ''} found.` : 'No topics found. Try a different word.';
+  if(q.length && n <= 6) document.querySelectorAll('#helpBody .ht:not([hidden])').forEach(a => a.open = true);
+  $('helpCount').textContent = !q.length ? '' : n ? `${n} found.` : 'Nothing found. Try a different word.';
 });
-$('helpAll').addEventListener('click', () => { const l = [...document.querySelectorAll('#helpBody .ht')], open = l.some(x => !x.open); l.forEach(x => x.open = open); $('helpAll').textContent = open ? 'Close every topic' : 'Open every topic'; });
-$('v-help').addEventListener('click', e => {
-  const t = e.target.closest('[data-topic]');
-  if(t){ const el = $('ht' + t.dataset.topic); el.open = true; jumpTo(el); el.focus({preventScroll:true}); }
-  if(e.target.closest('[data-helptop]')){ $('helpList').open = true; jumpTo($('helpList')); }
-});
+$('helpAll').addEventListener('click', () => { const l = [...document.querySelectorAll('#helpBody .ht')], open = l.some(x => !x.open); l.forEach(x => x.open = open); $('helpAll').textContent = open ? 'Close all' : 'Open all'; });
 
 // start up
 let openId = null; try{ openId = localStorage.getItem('stk-open'); }catch(e){}
 openSong(songs[openId] ? openId : (Object.values(songs).find(s => s.starter && !s.lyrics) || sortedSongs()[0]).id);
-show((location.hash || '#guide').slice(1));
+show((location.hash || '#songs').slice(1));
 connectAccount();
 }
 </script>
