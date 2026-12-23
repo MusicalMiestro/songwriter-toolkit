@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="stk-version" content="0.13">
+<meta name="stk-version" content="0.14">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Songwriter Tool Kit</title>
 <meta name="claude:search" content="A songwriting workspace for beginners. A guided first song walks from idea to chorus to verses to a finished song. Also has a lyric sheet, Claude chat, Build backwards, a Suggestor that can give notes without writing, idea starters, rhymes, a chord helper for guitar and piano, lyric checks, saved songs and a print page.">
@@ -647,7 +647,7 @@ td.r,th.r{text-align:right;white-space:nowrap}
 
 </main>
 
-<footer class="credit"><span>Songwriter Tool Kit, version 0.13 (beta)</span><span>Created by Christopher Rowe</span></footer>
+<footer class="credit"><span>Songwriter Tool Kit, version 0.14 (beta)</span><span>Created by Christopher Rowe</span></footer>
 
 <script>
 {
@@ -1985,7 +1985,7 @@ function bySyllable(list, cap){
   const piles = {1:[], 2:[], 3:[], 4:[]};
   list.forEach(w => { const e = dict.get(w.replace(/'/g,'')); if(e) piles[Math.min(4, e.s)].push(w); });
   const names = {1:'1 syllable', 2:'2 syllables', 3:'3 syllables', 4:'4 or more'};
-  return [1,2,3,4].filter(n => piles[n].length).map(n => `<h3 class="sylh">${names[n]} <span>${piles[n].length}</span></h3>${wordButtons(piles[n].slice(0, cap))}`).join('');
+  return [1,2,3,4].filter(n => piles[n].length).map(n => `<h3 class="sylh">${names[n]} <span>(${piles[n].length})</span></h3>${wordButtons(piles[n].slice(0, cap))}`).join('');
 }
 let rhymeAsk = 0;
 async function findRhymes(){

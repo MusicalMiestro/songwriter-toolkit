@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.14
+- The Rhymes page shows how many words are in each group in parentheses
+
 ## 0.13
 - The Rhymes page reminds you to add the full rhyme list if you only have the small one
 
