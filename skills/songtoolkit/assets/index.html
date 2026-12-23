@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="stk-version" content="0.12">
+<meta name="stk-version" content="0.13">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Songwriter Tool Kit</title>
 <meta name="claude:search" content="A songwriting workspace for beginners. A guided first song walks from idea to chorus to verses to a finished song. Also has a lyric sheet, Claude chat, Build backwards, a Suggestor that can give notes without writing, idea starters, rhymes, a chord helper for guitar and piano, lyric checks, saved songs and a print page.">
@@ -539,6 +539,12 @@ td.r,th.r{text-align:right;white-space:nowrap}
   </div>
 </section>
 <section id="v-rhymes">
+  <div class="lesson" id="rBig" style="margin-top:0" hidden>
+    <p><b>Add the full rhyme list.</b> The kit now uses the small list of 5,000 words. The full list has 50,000 words.</p>
+    <p>1. Press <b>Copy the request</b>.<br>2. Open a new Claude chat and paste the request.<br>3. When Claude is done, reload this page.</p>
+    <div class="row-btns"><button class="btn hot" id="rBigCopy">Copy the request</button></div>
+    <p class="small">This reminder goes away when the full list is ready.</p>
+  </div>
   <div style="max-width:420px">
     <label for="rword" style="margin-top:0">Type a word</label>
     <input id="rword" value="heart" autocomplete="off" spellcheck="false">
@@ -641,7 +647,7 @@ td.r,th.r{text-align:right;white-space:nowrap}
 
 </main>
 
-<footer class="credit"><span>Songwriter Tool Kit, version 0.12 (beta)</span><span>Created by Christopher Rowe</span></footer>
+<footer class="credit"><span>Songwriter Tool Kit, version 0.13 (beta)</span><span>Created by Christopher Rowe</span></footer>
 
 <script>
 {
@@ -1990,6 +1996,7 @@ async function findRhymes(){
   $('rinfo').textContent = 'Looking it up...';
   await ensureLetters([w[0]]);
   if(ask !== rhymeAsk) return;
+  $('rBig').hidden = dictMode !== 'single';   // only the small starter list is there
   if(dictMode === 'none'){ $('rinfo').textContent = "Couldn't load the word list. The checker still works, but it has to guess."; $('rout').innerHTML = ''; return; }
   const d = dict.get(w);
   if(!d){
@@ -2480,6 +2487,8 @@ $('bkUndo').addEventListener('click', () => {
   setLock(bkUndoText.sec, false); bkUndoText = null; writeCount(); drawBack();
   $('bkUndo').hidden = true; $('bkMsg').textContent = 'Put back the way it was.';
 });
+
+$('rBigCopy').addEventListener('click', e => copyText('Build my rhyme dictionary for the Songwriter Tool Kit.', e.target));
 
 /* ---------- idea starters ---------- */
 const refRules = 'Work only from what you know about it. You can\'t hear it. If you don\'t know it well, say so and stop. Don\'t guess at the key, BPM or any facts you aren\'t sure of. Don\'t quote any of its lyrics.';
@@ -3181,8 +3190,11 @@ Type the speed of your song in BPM. The kit uses this number to calculate the le
 Open the **Songs** tab. Then press **Refresh**.
 If you changed the song on two devices, the other copy is in **Versions**.
 
-# The kit shows only a few rhymes |
-The kit starts with a small word list. To get the large list, open a Claude chat and type "build my rhyme dictionary for the Songwriter Tool Kit."
+# The kit shows only a few rhymes | write.rhymes
+The kit starts with a small word list. The **Rhymes** page shows a reminder until you add the full list.
+1. Open **Rhymes** and press **Copy the request**.
+2. Open a new Claude chat and paste the request.
+3. When Claude is done, reload the kit.
 `;
 function drawHelp(){
   const mark = t => esc(t).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');

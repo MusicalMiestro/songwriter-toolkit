@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.13
+- The Rhymes page reminds you to add the full rhyme list if you only have the small one
+
 ## 0.12
 - The Guide always shows an Add a verse button
 
