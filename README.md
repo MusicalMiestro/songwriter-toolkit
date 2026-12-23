@@ -10,7 +10,7 @@ You bring the story. The kit walks you through it one step at a time, and Claude
 
 ## Install
 
-**In the Claude app:** open the `songwriter-tool-kit.plugin` file and press install.
+**In the Claude app:** [download the Songwriter Tool Kit](https://github.com/MusicalMiestro/songwriter-toolkit/raw/main/songwriter-tool-kit.plugin), open the file in Claude and press **Install**.
 
 **In Claude Code:** run these two lines.
 
@@ -91,7 +91,7 @@ Found a bug? [Open an issue](https://github.com/MusicalMiestro/songwriter-toolki
 
 ## Updating
 
-Install the newer version of the plugin, then type **/songtoolkit**. Claude will offer to update your copy. Your songs stay where they are.
+In the Claude app, download the file again and install it. In Claude Code, run `claude plugin update songwriter-tool-kit@songwriter-toolkit-marketplace` in your terminal. Then start a new chat and type **/songtoolkit**. Claude will offer to update your copy. Your songs stay where they are.
 
 Don't delete your copy of the kit to update it. Your songs are stored with it. See the [changelog](CHANGELOG.md) for what's different in each version.
 
