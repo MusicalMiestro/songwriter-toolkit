@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="stk-version" content="0.15">
+<meta name="stk-version" content="0.16">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Songwriter Tool Kit</title>
 <meta name="claude:search" content="A songwriting workspace for beginners. A guided first song walks from idea to chorus to verses to a finished song. Also has a lyric sheet, Claude chat, Build backwards, a Suggestor that can give notes without writing, idea starters, rhymes, a chord helper for guitar and piano, lyric checks, saved songs and a print page.">
@@ -209,6 +209,18 @@ td.r,th.r{text-align:right;white-space:nowrap}
 .writer{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:24px;align-items:start}
 .writer .left{position:sticky;top:66px}
 .writer .paper #lyr,.writer .paper #notes{height:calc(100vh - 210px);min-height:340px}
+.sheet-tabs button{padding:8px 12px}
+.csbar{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0;align-items:center}
+.csbar .btn{color:var(--pink3);border-color:var(--pink4);padding:6px 10px}
+.csbar input{width:135px;background:#fff;border-color:var(--pink2);color:var(--pink3)}
+.chip{background:#1f6b52;color:#fff;border:0;border-radius:6px;padding:6px 10px;min-height:36px;font-weight:700;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
+.chip.on,.ch b.on{outline:3px solid #b86e00;outline-offset:1px}
+#csBox{position:relative;max-height:calc(100vh - 400px);min-height:260px;overflow:auto;padding:0 4px 30px}
+#csBox h3{font-size:15px;margin:14px 0 12px}
+#csBox .pl.ch{padding:0;margin:0;line-height:2.7}
+#csBox .ch b{background:#1f6b52;color:#fff;border-radius:5px;padding:2px 6px;line-height:1.3;bottom:1.5em;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
+#csMark{position:absolute;width:3px;background:#b86e00;border-radius:2px;pointer-events:none}
+.csghost{position:fixed;z-index:50;min-height:0;padding:2px 6px;font-size:14px;line-height:1.3;border-radius:5px;pointer-events:none;opacity:.9;margin:0}
 .writer .heart{max-height:calc(100vh - 190px);overflow-y:auto}
 .writer .right .cols{grid-template-columns:minmax(0,1fr)}
 .tools{display:flex;flex-wrap:wrap;margin-bottom:14px}
@@ -355,12 +367,21 @@ td.r,th.r{text-align:right;white-space:nowrap}
     <div class="left">
       <div class="sheet-tabs">
         <button id="sheetLyr" class="on">Lyric sheet</button>
+        <button id="sheetChords">Chord sheet</button>
         <button id="sheetHeart">Heart of the song</button>
         <button id="sheetNotes">Notes</button>
       </div>
       <div class="paper">
         <textarea id="lyr" spellcheck="true" aria-label="Lyric sheet" placeholder="[Verse 1]&#10;Start writing here, or use the guide..."></textarea>
         <textarea id="notes" spellcheck="true" aria-label="Notes" placeholder="Ideas, titles, lines you might use, the story you want to tell..." hidden></textarea>
+        <div id="chordSheet" hidden>
+          <p class="small">Drag a chord to a place above the lyrics. Drag it again to move it.</p>
+          <div class="csbar" id="csPal"></div>
+          <div class="csbar"><input id="csNew" placeholder="Other chord" aria-label="Other chord" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="btn" id="csAdd">Add</button>
+            <button class="btn" data-cs="-1" aria-label="Move chord left">←</button><button class="btn" data-cs="1" aria-label="Move chord right">→</button><button class="btn" data-cs="x">Remove</button><button class="btn" id="csUndo">Undo</button><button class="btn" id="csReset">Reset section</button></div>
+          <p class="small" id="csMsg" role="status"></p>
+          <div id="csBox"></div>
+        </div>
         <div class="heart" id="heart" hidden>
           <p class="small">These questions define the meaning of the song. Claude reads your answers. Give true details to get better help. All questions are optional.</p>
           <label for="hPremise">This is the song for when...</label><input id="hPremise" data-h="premise" placeholder="...your best friend moves away">
@@ -599,8 +620,8 @@ td.r,th.r{text-align:right;white-space:nowrap}
     <div id="cUsed"></div>
     <label for="cPer">How often do the chords change?</label>
     <select id="cPer"><option value="1">One chord for each line</option><option value="2">Two chords for each line</option></select>
-    <p class="small">The print page shows the chords above the words. Use them as a start point. Move a chord if it sounds better in a different place.</p>
-    <div class="row-btns"><button class="btn" data-spot="check.print">See the print page</button></div>
+    <p class="small">The kit puts the chords above the words for you. To move them, press Place the chords.</p>
+    <div class="row-btns"><button class="btn hot" data-spot="write.place">Place the chords</button><button class="btn" data-spot="check.print">See the print page</button></div>
   </div>
 </section>
     </div>
@@ -662,7 +683,7 @@ td.r,th.r{text-align:right;white-space:nowrap}
 
 </main>
 
-<footer class="credit"><span>Songwriter Tool Kit, version 0.15 (beta)</span><span>Created by Christopher Rowe</span></footer>
+<footer class="credit"><span>Songwriter Tool Kit, version 0.16 (beta)</span><span>Created by Christopher Rowe</span></footer>
 
 <script>
 {
@@ -728,7 +749,7 @@ function newId(){ return 's' + Date.now().toString(36) + Math.random().toString(
 function blankSong(){
   return {id:newId(), artist:'', album:'', title:'Untitled song', lyrics:'', notes:'',
     bpm:120, beats:4, unit:4, feel:1, target:'3:00', chat:[], heart:{}, checks:{}, versions:[], scenes:[], locked:[], back:{}, howSung:'', rhyme:{},
-    chords:{}, chordBox:'', perLine:1, at:'', shape:null, drafts:{},   // these three belong to the guide
+    chords:{}, chordBox:'', placed:{}, perLine:1, at:'', shape:null, drafts:{},   // these three belong to the guide
     saved:0, edited:Date.now()};
 }
 
@@ -1049,20 +1070,22 @@ $('lyr').addEventListener('input', () => { cur.lyrics = $('lyr').value; writeCou
 $('howSung').addEventListener('input', () => { cur.howSung = $('howSung').value; changed(); });
 $('notes').addEventListener('input', () => { cur.notes = $('notes').value; writeCount(); changed(); });
 function sheet(which){
-  $('lyr').hidden = which !== 'lyr'; $('notes').hidden = which !== 'notes'; $('heart').hidden = which !== 'heart';
-  $('sheetLyr').classList.toggle('on', which === 'lyr'); $('sheetNotes').classList.toggle('on', which === 'notes'); $('sheetHeart').classList.toggle('on', which === 'heart');
+  $('lyr').hidden = which !== 'lyr'; $('notes').hidden = which !== 'notes'; $('heart').hidden = which !== 'heart'; $('chordSheet').hidden = which !== 'chords';
+  $('sheetLyr').classList.toggle('on', which === 'lyr'); $('sheetNotes').classList.toggle('on', which === 'notes'); $('sheetHeart').classList.toggle('on', which === 'heart'); $('sheetChords').classList.toggle('on', which === 'chords');
   writeCount();
 }
 $('sheetHeart').addEventListener('click', () => sheet('heart'));
 document.querySelectorAll('[data-h]').forEach(el => el.addEventListener('input', () => { cur.heart[el.dataset.h] = el.value; changed(); }));
 $('sheetLyr').addEventListener('click', () => sheet('lyr'));
+$('sheetChords').addEventListener('click', () => sheet('chords'));
 $('sheetNotes').addEventListener('click', () => sheet('notes'));
 function writeCount(){
   if(!$('lyr').hidden){
     const {lines, secs} = parseSong(cur.lyrics), sung = secs.flatMap(s => s.sung).map(i => lines[i]);
     const words = sung.join(' ').split(/\s+/).filter(Boolean).length;
     $('writeCount').innerHTML = `${sung.length} line${sung.length === 1 ? '' : 's'}, ${words} word${words === 1 ? '' : 's'}` + (bareNames(cur.lyrics).length ? `<br><b style="color:#b80f33">${esc(bareText())}</b> <button class="btn" data-bare style="margin-top:6px;color:inherit">Add the brackets</button>` : '');
-  } else $('writeCount').textContent = $('heart').hidden ? 'Notes are just for you and Claude.' : '';
+  } else if(!$('chordSheet').hidden){ $('writeCount').textContent = ''; drawSheet(); }
+  else $('writeCount').textContent = $('heart').hidden ? 'Notes are just for you and Claude.' : '';
 }
 
 /* ---------- write: chat ---------- */
@@ -2756,7 +2779,7 @@ function layOut(){
   const extra = ss.filter(s => !used.some(u => !u.blank && (u === s || (same(u.name, s.name) && body(u) === body(s)))));
 
   // number the verses again in case they moved
-  const num = {}, old = used.concat(extra).map(s => s.name).concat(shape, cur.locked, Object.keys(cur.drafts), Object.keys(cur.back), Object.keys(cur.chords), cur.scenes.map(x => x.sec || ''));
+  const num = {}, old = used.concat(extra).map(s => s.name).concat(shape, cur.locked, Object.keys(cur.drafts), Object.keys(cur.back), Object.keys(cur.chords), Object.keys(cur.placed), cur.scenes.map(x => x.sec || ''));
   let n = 0;
   old.forEach(x => { if(/^verse \d+$/i.test(x) && !num[x.toLowerCase()]) num[x.toLowerCase()] = 'Verse ' + (++n); });
   const now = x => num[String(x).toLowerCase()] || x;
@@ -2772,7 +2795,7 @@ function layOut(){
   const keys = o => Object.fromEntries(Object.entries(o).map(([k,v]) => [now(k), v]));
   cur.shape = shape.map(now); cur.locked = cur.locked.map(now);
   cur.drafts = keys(cur.drafts); cur.back = keys(cur.back);
-  cur.chords = Object.fromEntries(Object.entries(cur.chords).map(([k,v]) => [now(k).toLowerCase(), v]));
+  ['chords','placed'].forEach(x => cur[x] = Object.fromEntries(Object.entries(cur[x]).map(([k,v]) => [now(k).toLowerCase(), v])));
   cur.scenes.forEach(x => { if(x.sec) x.sec = now(x.sec); });
   setLyrics(next);
   return 'The lyric sheet is now in the order of your plan.' + note;
@@ -2983,6 +3006,7 @@ function drawChords(){
   $('cUsed').innerHTML = used.map(k => `<div class="used"><span><b>${esc(setName(k))}:</b> ${esc(chordSet(k).join('  '))}</span><span><button class="btn" data-cedit="${esc(k)}" aria-label="Change ${esc(setName(k))} chords">Change</button> <button class="x" data-cdel="${esc(k)}" aria-label="Remove ${esc(setName(k))} chords">×</button></span></div>`).join('') || '<p class="small">No chords in this song.</p>';
   $('cPer').value = cur.perLine;
   drawBox();
+  if(!$('chordSheet').hidden) drawSheet();
 }
 function drawBox(){
   const {good, bad} = readBox(cur.chordBox || ''), piano = $('cInst').value === 'piano', uniq = [...new Set(good)];
@@ -3040,12 +3064,13 @@ $('cAdd').addEventListener('click', () => {
 });
 $('cBack').addEventListener('click', () => setBox(readBox(cur.chordBox).good.slice(0, -1).join(' ')));
 $('cPlay').addEventListener('click', () => playChords(readBox(cur.chordBox).good));
-$('cPer').addEventListener('change', () => { cur.perLine = +$('cPer').value; changed(); });
+$('cPer').addEventListener('change', () => { cur.perLine = +$('cPer').value; changed(); drawChords(); });
 $('cUse').addEventListener('click', () => {
   const k = $('cFor').value;
   cur.chords[k] = {names:readBox(cur.chordBox).good};
   changed(); drawChords();
-  $('cMsg').textContent = `${setName(k)}: the chords are set.`;
+  const kept = headed().some(s => { const n = s.name.toLowerCase(); return cur.placed[n] && (n === k || (partFor(n) === k && !cur.chords[n])); });
+  $('cMsg').textContent = `${setName(k)}: the chords are set.` + (kept ? ' Chords that you moved stay in place. To replace them, use Reset section on the Chord sheet.' : '');
 });
 $('cUsed').addEventListener('click', e => {
   const d = e.target.dataset;
@@ -3057,32 +3082,68 @@ fillKeys();
 /* ---------- print page ---------- */
 function partFor(name){ return /bridge/i.test(name) ? 'bridge' : /chorus|hook|refrain/i.test(name) && !/^pre/i.test(name) ? 'chorus' : /verse/i.test(name) ? 'verse' : ''; }
 // [{name, lines:[{t, at:[[spot, chord]]}]}]
-function printParts(){
-  const {lines, secs:ss} = parseSong(cur.lyrics), on = $('prChords').checked;
+// chords moved by hand: cur.placed['verse 1'] = [{t:'the line', n:0, at:[{i:5, c:'G'}]}]
+// finds the saved spots for each line, even if a line was edited or moved
+function spotsFor(name, texts){
+  const l = (cur.placed[name] || []).slice(), out = texts.map(() => null);
+  const take = (i, e) => { out[i] = e; l.splice(l.indexOf(e), 1); };
+  const each = test => texts.forEach((t,i) => { if(out[i]) return; const e = l.find(e => test(e, t, i)); if(e) take(i, e); });
+  each((e,t,i) => e.t === t && e.n === i);
+  each((e,t) => e.t === t);
+  const alike = (a,b) => { const [p,q] = ends(a, b); return (p + q) / Math.max(a.length, b.length, 1); };
+  texts.forEach((t,i) => {
+    if(out[i]) return;
+    const best = l.map(e => [alike(e.t, t), e]).sort((a,b) => b[0] - a[0])[0];
+    if(best && best[0] >= .4) take(i, best[1]);
+  });
+  each((e,t,i) => e.n === i);
+  return out.map((e,i) => !e ? [] : e.at.map(x => [slide(e.t, texts[i], x.i), x.c]));
+}
+// how many letters match at the start and at the end
+function ends(a, b){
+  const m = Math.min(a.length, b.length);
+  let p = 0, q = 0;
+  while(p < m && a[p] === b[p]) p++;
+  while(q < m - p && a[a.length-1-q] === b[b.length-1-q]) q++;
+  return [p, q];
+}
+function slide(was, now, i){
+  if(was === now) return i;
+  const [p, q] = ends(was, now);
+  return i <= p ? i : i >= was.length - q ? i + now.length - was.length : Math.min(i, Math.max(p, now.length - q));
+}
+function printParts(on = $('prChords').checked){
+  const {lines, secs:ss} = parseSong(cur.lyrics);
   return ss.filter(s => s.sung.length || (on && s.head >= 0 && chordsIn(s.name))).map(s => {
-    const c = on && chordsIn(s.name);
+    const c = on && chordsIn(s.name), key = s.name.toLowerCase(), texts = s.sung.map(i => lines[i].trim());
+    const mine = on && cur.placed[key] && spotsFor(key, texts);
     let k = 0;
-    return {name:s.head < 0 ? '' : s.name, chords:c, lines:s.sung.map(i => {
-      const t = lines[i].trim(), at = [];
-      if(c){
+    return {key, name:s.head < 0 ? '' : s.name, chords:c, lines:s.sung.map((i,n) => {
+      const t = texts[n];
+      let at = [];
+      if(mine) at = mine[n];
+      else if(c){
         at.push([0, c[k++ % c.length]]);
         if(cur.perLine === 2){
           // second chord goes on the word closest to the middle
           const spots = [...t.matchAll(/\s(\S)/g)].map(m => m.index + 1).sort((a,b) => Math.abs(a - t.length/2) - Math.abs(b - t.length/2));
-          at.push([spots.length ? spots[0] : t.length, c[k++ % c.length]]);
+          at.push([spots.length ? spots[0] : t.length + 2, c[k++ % c.length]]);
         }
       }
       return {t, at, gap:i > 0 && s.sung[0] !== i && !lines[i-1].trim()};
     })};
   });
 }
+// a chord can sit past the end of the words, so pad the line out to it
+function lineHtml(l, tag){
+  const t = l.t.padEnd(Math.max(0, ...l.at.map(a => a[0])), '\u00a0');
+  let html = '', last = 0;
+  l.at.forEach(([i,c],k) => { html += esc(t.slice(last, i)) + `<span><b${tag ? tag(k, c) : ''}>${esc(c)}</b></span>`; last = i; });
+  return html + esc(t.slice(last));
+}
 function drawPrint(){
   const parts = printParts();
-  $('printPage').innerHTML = `<h2>${esc(songLabel(cur))}</h2><p class="by">${esc(cur.artist)}</p>` + (parts.map(p => `<div class="psec"><h3>${esc(p.name)}</h3>` + (p.lines.length ? '' : `<p class="pl"><b>${esc(p.chords.join('   '))}</b></p>`) + p.lines.map(l => {
-    let html = '', last = 0;
-    l.at.forEach(([i,c]) => { html += esc(l.t.slice(last, i)) + `<span><b>${esc(c)}</b></span>`; last = i; });
-    return (l.gap ? '<br>' : '') + `<p class="pl${l.at.length ? ' ch' : ''}">${html}${esc(l.t.slice(last))}</p>`;
-  }).join('') + '</div>').join('') || '<p class="small">Your lyric sheet is empty.</p>');
+  $('printPage').innerHTML = `<h2>${esc(songLabel(cur))}</h2><p class="by">${esc(cur.artist)}</p>` + (parts.map(p => `<div class="psec"><h3>${esc(p.name)}</h3>` + (p.lines.length ? '' : `<p class="pl"><b>${esc(p.chords.join('   '))}</b></p>`) + p.lines.map(l => (l.gap ? '<br>' : '') + `<p class="pl${l.at.length ? ' ch' : ''}">${lineHtml(l)}</p>`).join('') + '</div>').join('') || '<p class="small">Your lyric sheet is empty.</p>');
 }
 function printText(){
   return [songLabel(cur) + (cur.artist ? '\n' + cur.artist : '')].concat(printParts().map(p => (p.name ? p.name + '\n' : '') + (p.lines.length ? '' : p.chords.join('  ')) + p.lines.map(l => {
@@ -3107,10 +3168,194 @@ $('prGo').addEventListener('click', async () => {
 });
 $('prCopy').addEventListener('click', e => copyText(printText(), e.target));
 
+/* ---------- chord sheet: drag chords over the words ---------- */
+let csParts = [], csSel = null, csArm = '', csDrag = null;   // csSel = the picked chord {p, n, k}, csArm = a chord waiting for a tap
+let csOld = [], csSong = null;
+function csChords(){
+  const l = readBox(cur.chordBox || '').good;
+  Object.keys(cur.chords).forEach(k => l.push(...(chordSet(k) || [])));
+  Object.values(cur.placed).flat().forEach(e => e.at.forEach(x => l.push(x.c)));
+  return [...new Set(l)];
+}
+function drawSheet(){
+  if(csSong !== cur){ csSong = cur; csOld = []; csSel = null; csArm = ''; $('csMsg').textContent = ''; }
+  csParts = printParts(true).filter(p => p.lines.length);
+  const at = csSel && csParts[csSel.p] && csParts[csSel.p].lines[csSel.n];
+  if(!at || !at.at[csSel.k]) csSel = null;
+  const pal = csChords();
+  $('csPal').innerHTML = pal.map(c => `<button class="chip${c === csArm ? ' on' : ''}" data-new="${esc(c)}">${esc(c)}</button>`).join('') || '<span class="small">Type a chord in the box and press Add.</span>';
+  $('csBox').innerHTML = csParts.map((p,pi) => `<h3>${esc(p.name)}</h3>` + p.lines.map((l,n) => (l.gap ? '<br>' : '') + `<p class="pl ch" data-p="${pi}" data-n="${n}">${lineHtml(l, (k,c) => ` role="button" tabindex="0" data-k="${k}" aria-label="${esc(c)}, line ${n+1}"${csSel && csSel.p === pi && csSel.n === n && csSel.k === k ? ' class="on"' : ''}`)}</p>`).join('')).join('') || '<p class="small">Your lyric sheet is empty.</p>';
+  document.querySelectorAll('[data-cs]').forEach(b => b.disabled = !csSel);
+  $('csReset').disabled = !csSel || !cur.placed[csParts[csSel.p].key];
+  $('csUndo').disabled = !csOld.length;
+}
+// change the spots on one line. saves the whole section, so the other lines keep what they show now
+function csEdit(p, n, fn){
+  const key = csParts[p].key, seen = new Set(), l = [];
+  csParts.filter(x => x.key === key).forEach(x => x.lines.forEach((y,i) => {
+    const id = i + '|' + y.t;
+    if(!seen.has(id)){ seen.add(id); l.push({t:y.t, n:i, at:y.at.map(([i,c]) => ({i, c}))}); }
+  }));
+  const e = l.find(x => x.n === n && x.t === csParts[p].lines[n].t);
+  fn(e.at);
+  e.at.sort((a,b) => a.i - b.i);
+  cur.placed[key] = l;
+}
+// too close to another chord to read both
+const crowded = (at, i, c) => at.some(x => i < x.i + x.c.length + 1 && x.i < i + c.length + 1);
+function csKeep(){ csOld.push(JSON.stringify(cur.placed)); if(csOld.length > 50) csOld.shift(); }
+// to = {p, n, i}. from is the old spot, or nothing for a new chord
+function csPut(c, to, from){
+  if(from && from.p === to.p && from.n === to.n && csParts[from.p].lines[from.n].at[from.k][0] === to.i) return;
+  csKeep();
+  if(from){ csEdit(from.p, from.n, at => at.splice(from.k, 1)); csParts = printParts(true).filter(p => p.lines.length); }
+  let mine;
+  csEdit(to.p, to.n, at => {
+    let i = to.i;
+    while(crowded(at, i, c)) i++;
+    at.push(mine = {i, c});
+  });
+  csArm = '';
+  changed();
+  csParts = printParts(true).filter(p => p.lines.length);
+  csSel = {p:to.p, n:to.n, k:csParts[to.p].lines[to.n].at.findIndex(x => x[0] === mine.i)};
+  const {key} = csParts[to.p], twin = csParts.filter(p => p.key === key).length > 1;
+  $('csMsg').textContent = twin ? `This section repeats. The chord also changes in each ${csParts[to.p].name} with the same line.` : '';
+  drawSheet();
+}
+function csFocus(){ const b = $('csBox').querySelector('b.on'); if(b) b.focus({preventScroll:true}); }
+function csMove(by, line){
+  if(!csSel) return;
+  const l = csParts[csSel.p].lines[csSel.n], [i, c] = l.at[csSel.k];
+  let {p, n} = csSel, to = i + (by || 0);
+  if(line){
+    n += line;
+    if(n < 0){ p--; if(p < 0) return; n = csParts[p].lines.length - 1; }
+    else if(n >= csParts[p].lines.length){ p++; n = 0; if(p >= csParts.length) return; }
+    to = Math.min(i, csParts[p].lines[n].t.length);
+  }
+  // hop over a chord that's in the way
+  const rest = l.at.filter((x,k) => k !== csSel.k).map(([i,c]) => ({i, c}));
+  while(by && to >= 0 && crowded(rest, to, c)) to += by;
+  if(to < 0 || to > csParts[p].lines[n].t.length + 12) return;
+  csPut(c, {p, n, i:to}, csSel); csFocus();
+}
+function csRemove(){
+  if(!csSel) return;
+  csKeep(); csEdit(csSel.p, csSel.n, at => at.splice(csSel.k, 1)); csSel = null; changed(); drawSheet();
+}
+
+// where every letter is, so a drop can find the closest one
+function csSpots(){
+  const box = $('csBox'), b = box.getBoundingClientRect(), out = [], r = document.createRange();
+  box.querySelectorAll('.pl').forEach(el => {
+    const p = +el.dataset.p, n = +el.dataset.n, w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, x => x.parentNode.tagName === 'B' ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT);
+    let i = 0, prev = ' ', q = null;
+    while(w.nextNode()) for(let k = 0; k < w.currentNode.length; k++){
+      r.setStart(w.currentNode, k); r.setEnd(w.currentNode, k+1);
+      q = r.getBoundingClientRect();
+      const ch = w.currentNode.data[k];
+      out.push({p, n, i:i++, x:q.left - b.left + box.scrollLeft, y:q.top - b.top + box.scrollTop, h:q.height, word:/\S/.test(ch) && !/\S/.test(prev)});
+      prev = ch;
+    }
+    // some room after the last word
+    if(q) for(let k = 0; k < 12; k++){ const x = q.right + k*7; if(x < b.right - 30) out.push({p, n, i:i++, x:x - b.left + box.scrollLeft, y:q.top - b.top + box.scrollTop, h:q.height}); }
+  });
+  return out;
+}
+function csNear(list, x, y){
+  const box = $('csBox'), b = box.getBoundingClientRect();
+  if(x < b.left - 50 || x > b.right + 50 || y < b.top - 10 || y > b.bottom + 30) return null;
+  x += box.scrollLeft - b.left; y += box.scrollTop - b.top;
+  let best = null, d = 1e9;
+  list.forEach(s => {
+    const dy = y < s.y - 26 ? s.y - 26 - y : y > s.y + s.h ? y - s.y - s.h : 0;
+    const v = dy*8 + Math.max(0, Math.abs(x - s.x) - (s.word ? 5 : 0));   // sticks to the start of a word a little
+    if(v < d){ d = v; best = s; }
+  });
+  return best;
+}
+function csStart(e){
+  const el = e.target.closest('[data-new],[data-k]');
+  if(!el || e.button) return;
+  const line = el.closest('.pl'), q = el.getBoundingClientRect();
+  const from = line ? {p:+line.dataset.p, n:+line.dataset.n, k:+el.dataset.k} : null;
+  csDrag = {c:el.textContent, from, el, x:e.clientX, y:e.clientY, dx:Math.min(e.clientX - q.left, 30), dy:e.pointerType === 'mouse' ? 26 : 48, id:e.pointerId};
+  if(e.pointerType === 'mouse') e.preventDefault();
+}
+function csGo(e){
+  const d = csDrag; if(!d || e.pointerId !== d.id) return;
+  if(!d.ghost){
+    if(Math.hypot(e.clientX - d.x, e.clientY - d.y) < 5) return;
+    d.ghost = document.createElement('div'); d.ghost.className = 'chip csghost'; d.ghost.textContent = d.c; document.body.append(d.ghost);
+    d.mark = document.createElement('div'); d.mark.id = 'csMark'; $('csBox').append(d.mark);
+    d.spots = csSpots(); d.el.style.opacity = .35;
+    d.roll = setInterval(() => {   // scroll when the chord is held near the edge
+      const b = $('csBox').getBoundingClientRect(), up = d.py < b.top + 30 && d.py > b.top - 10, down = d.py > b.bottom - 30 && d.py < b.bottom + 30;
+      if(up || down){ $('csBox').scrollTop += up ? -8 : 8; csAim(d); }
+    }, 25);
+  }
+  d.px = e.clientX; d.py = e.clientY; csAim(d);
+}
+function csAim(d){
+  d.ghost.style.left = d.px - d.dx + 'px'; d.ghost.style.top = d.py - d.dy + 'px';
+  const s = d.to = csNear(d.spots, d.px - d.dx + 6, d.py);
+  d.mark.hidden = !s;
+  if(s){ d.mark.style.left = s.x - 1 + 'px'; d.mark.style.top = s.y - 6 + 'px'; d.mark.style.height = s.h + 6 + 'px'; }
+}
+function csEnd(e){
+  const d = csDrag; if(!d || e.pointerId !== d.id) return;
+  csDrag = null;
+  if(!d.ghost){
+    if(e.type === 'pointercancel') return;
+    if(d.from){ csSel = d.from; csArm = ''; $('csMsg').textContent = 'Use the arrows to move this chord one letter at a time.'; }
+    else { csArm = csArm === d.c ? '' : d.c; csSel = null; $('csMsg').textContent = csArm ? `Now click the word where ${csArm} goes.` : ''; }
+    drawSheet(); csFocus(); d.tap = true; return;
+  }
+  clearInterval(d.roll); d.ghost.remove(); d.mark.remove(); d.el.style.opacity = '';
+  if(d.to && e.type !== 'pointercancel') csPut(d.c, d.to, d.from);
+}
+$('chordSheet').addEventListener('pointerdown', csStart);
+document.addEventListener('pointermove', csGo);
+['pointerup','pointercancel'].forEach(t => document.addEventListener(t, csEnd));
+$('csBox').addEventListener('click', e => {
+  if(!csArm || e.target.closest('[data-k]')) return;
+  const s = csNear(csSpots(), e.clientX, e.clientY); if(!s) return;
+  // go to the start of the word they clicked
+  const t = csParts[s.p].lines[s.n].t; let i = s.i;
+  while(i > 0 && i < t.length && /\S/.test(t[i]) && /\S/.test(t[i-1])) i--;
+  csPut(csArm, {p:s.p, n:s.n, i});
+});
+$('chordSheet').addEventListener('keydown', e => {
+  const c = e.target.dataset.new, go = {ArrowLeft:[-1,0], ArrowRight:[1,0], ArrowUp:[0,-1], ArrowDown:[0,1]}[e.key];
+  if(c && (e.key === 'Enter' || e.key === ' ')){
+    e.preventDefault();
+    if(csParts.length){ const to = csSel || {p:0, n:0}; csPut(c, {p:to.p, n:to.n, i:0}); csFocus(); }
+  }
+  else if(e.target.dataset.k !== undefined){
+    const line = e.target.closest('.pl'); csSel = {p:+line.dataset.p, n:+line.dataset.n, k:+e.target.dataset.k};
+    if(go){ e.preventDefault(); csMove(...go); }
+    else if(e.key === 'Delete' || e.key === 'Backspace'){ e.preventDefault(); csRemove(); }
+    else if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); drawSheet(); csFocus(); }
+  }
+});
+document.querySelectorAll('[data-cs]').forEach(b => b.addEventListener('click', () => { if(b.dataset.cs === 'x') csRemove(); else { csMove(+b.dataset.cs); b.focus(); } }));
+$('csUndo').addEventListener('click', () => { if(!csOld.length) return; cur.placed = JSON.parse(csOld.pop()); csSel = null; $('csMsg').textContent = ''; changed(); drawSheet(); });
+$('csReset').addEventListener('click', () => { if(!csSel) return; csKeep(); const p = csParts[csSel.p]; delete cur.placed[p.key]; csSel = null; $('csMsg').textContent = `${p.name || 'This section'} uses its chord set again.`; changed(); drawSheet(); });
+function csAddNew(){
+  const {good, bad} = readBox($('csNew').value);
+  $('csMsg').textContent = bad.length ? `These are not chords: ${bad.join(', ')}.` : '';
+  if(!good.length) return;
+  $('csNew').value = '';
+  setBox(((cur.chordBox || '').trim() + ' ' + good.join(' ')).trim());
+}
+$('csAdd').addEventListener('click', csAddNew);
+$('csNew').addEventListener('keydown', e => { if(e.key === 'Enter') csAddNew(); });
+
 /* ---------- buttons that jump to another part of the kit ---------- */
 const spots = {
   songs:{all:'#allSongs', this:'#thisSong', versions:'#verBox', artist:'#profilePanel'},
-  write:{lyrics:['.sheet-tabs', () => { side('lyrics'); sheet('lyr'); }], heart:['.sheet-tabs', () => { side('lyrics'); sheet('heart'); }], notes:['.sheet-tabs', () => { side('lyrics'); sheet('notes'); }]},
+  write:{lyrics:['.sheet-tabs', () => { side('lyrics'); sheet('lyr'); }], place:['.sheet-tabs', () => { side('lyrics'); sheet('chords'); }], heart:['.sheet-tabs', () => { side('lyrics'); sheet('heart'); }], notes:['.sheet-tabs', () => { side('lyrics'); sheet('notes'); }]},
   check:{lines:'#sheet', feel:'#ckFeel', length:['#lenBox', () => { $('lenBox').open = true; }], print:'#v-print'}
 };
 toolNames.forEach(t => spots.write[t] = ['.tools', () => show(t)]);
@@ -3261,6 +3506,17 @@ You can use any chords.
 * To use different chords in one verse, choose that verse. Example: Verse 3.
 * The kit does not have a picture or a sound for some rare chords. You can still use and print them.
 The print page shows the chords above your words.
+
+# Place chords above the words | write.place
+1. Open **Chord sheet**, next to **Lyric sheet**.
+2. Drag a chord from the top to a place above the lyrics.
+3. To move a chord, drag it along the line or to a different line.
+4. To move it one letter, click the chord. Then press ← or →.
+5. To delete it, click the chord. Then press **Remove**.
+* If a chord is not in the list, type it in the **Other chord** box and press **Add**.
+* You can also click a chord and then click a word.
+* If you make a mistake, press **Undo**.
+* **Reset section** puts back the chord set of that section.
 
 # Build backwards | write.backwards
 With this tool, you write the last line of a section first.

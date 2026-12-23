@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.16
+- New Chord sheet: drag chords to any spot above the lyrics and slide them along the line
+- Chords stay with their words when you change a line, and the print page uses the same spots
+
 ## 0.15
 - Use any chords: type them, build them, or start with a ready-made set
 - Every section can have its own chords, including a single verse

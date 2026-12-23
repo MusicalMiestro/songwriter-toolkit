@@ -2,7 +2,7 @@
 
 A Claude plugin that helps you write your own original songs. It's made for people who are just starting out.
 
-Version 0.15 (beta). Created by Christopher Rowe.
+Version 0.16 (beta). Created by Christopher Rowe.
 
 ![The guide on the verse 1 step, next to the lyric sheet](docs/guide.png)
 
@@ -57,6 +57,7 @@ There's also a finished example song called "Porch Light" that you can look thro
 | Ideas | Things to try when the page is empty |
 | Rhymes | Perfect and near rhymes, plus any slang you add |
 | Chords | Use any chords you want, with guitar and piano pictures, or start with a ready-made set |
+| Chord sheet | Drag chords to any spot above your lyrics |
 | Build backwards | Pick the last line first, then write up to it |
 | Suggestor | Notes on your song, or small changes you can take or leave |
 
@@ -65,6 +66,8 @@ There's also a finished example song called "Porch Light" that you can look thro
 **Help and lessons** explains how songs work in plain English.
 
 ![The chord helper with guitar chord pictures](docs/chords.png)
+
+![Dragging a chord over a line on the chord sheet](docs/chordsheet.png)
 
 ![A finished song with chords over the words](docs/print.png)
 
