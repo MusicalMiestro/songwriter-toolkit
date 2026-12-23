@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.12
+- The Guide always shows an Add a verse button
+
 ## 0.11
 - The Guide has a new Plan step. You can add, move and remove sections, with as many verses as you need
 - Six common plans to start from

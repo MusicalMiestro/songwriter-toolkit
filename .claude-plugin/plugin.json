@@ -1,6 +1,6 @@
 {
   "name": "songwriter-tool-kit",
-  "version": "0.11.0",
+  "version": "0.12.0",
   "description": "Helps beginners write their own songs. Opens a songwriting page with a guided first song, short lessons, a lyric sheet, Claude chat, rhymes, simple chords, lyric checks and a print page.",
   "author": {
     "name": "Christopher Rowe"

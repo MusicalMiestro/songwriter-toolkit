@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="stk-version" content="0.11">
+<meta name="stk-version" content="0.12">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Songwriter Tool Kit</title>
 <meta name="claude:search" content="A songwriting workspace for beginners. A guided first song walks from idea to chorus to verses to a finished song. Also has a lyric sheet, Claude chat, Build backwards, a Suggestor that can give notes without writing, idea starters, rhymes, a chord helper for guitar and piano, lyric checks, saved songs and a print page.">
@@ -241,6 +241,7 @@ td.r,th.r{text-align:right;white-space:nowrap}
 .steps{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px;padding:0;list-style:none}
 .steps button{background:none;border:1px solid var(--edge);border-radius:999px;padding:6px 12px;min-height:36px;font-size:14px;color:var(--muted)}
 .steps button.did{border-color:var(--fine);color:var(--fine)}
+.steps button.plus{border-style:dashed;border-color:var(--amber);color:var(--ink)}
 .steps button.on{background:var(--edge);color:var(--ink);font-weight:700}
 #gBox h2{font-size:24px}
 #gFields ol li{margin:8px 0}
@@ -640,7 +641,7 @@ td.r,th.r{text-align:right;white-space:nowrap}
 
 </main>
 
-<footer class="credit"><span>Songwriter Tool Kit, version 0.11 (beta)</span><span>Created by Christopher Rowe</span></footer>
+<footer class="credit"><span>Songwriter Tool Kit, version 0.12 (beta)</span><span>Created by Christopher Rowe</span></footer>
 
 <script>
 {
@@ -2677,7 +2678,7 @@ function mixed(name){
 }
 function drawGuide(){
   const list = steps(), at = stepNow(list), s = list[at];
-  $('gSteps').innerHTML = list.map((g,i) => `<li><button data-step="${i}" class="${stepDone(g) ? 'did' : ''}${i === at ? ' on' : ''}"${i === at ? ' aria-current="step"' : ''}>${i+1}. ${esc(g.name)}</button></li>`).join('');
+  $('gSteps').innerHTML = list.map((g,i) => `<li><button data-step="${i}" class="${stepDone(g) ? 'did' : ''}${i === at ? ' on' : ''}"${i === at ? ' aria-current="step"' : ''}>${i+1}. ${esc(g.name)}</button></li>`).join('') + '<li><button class="plus" data-addverse>+ Add a verse</button></li>';
   $('gTitle').textContent = s.title;
   $('gLesson').innerHTML = s.lesson ? `<div class="lesson"><p>${esc(s.lesson)}</p>${s.eg ? `<p class="small">Example: <i>${s.sec ? '\n' : ''}${esc(s.eg)}</i></p>` : ''}</div>` : '';
   let html = (s.fields || []).map(([k,label,ph]) => `<label for="g-${k}">${label}</label>` + (k === 'details' ? `<textarea id="g-${k}" data-g="${k}" placeholder="${ph}">${esc(cur.heart[k])}</textarea>` : `<input id="g-${k}" data-g="${k}" value="${esc(cur.heart[k])}">`)).join('');
@@ -2753,7 +2754,7 @@ function layOut(){
 }
 function setLyrics(t){ cur.lyrics = t; $('lyr').value = t; writeCount(); changed(); }
 
-$('gSteps').addEventListener('click', e => { const b = e.target.closest('[data-step]'); if(b) goStep(+b.dataset.step); });
+$('gSteps').addEventListener('click', e => { const b = e.target.closest('[data-step]'); if(b) goStep(+b.dataset.step); else if(e.target.closest('[data-addverse]')) addVerse(); });
 $('gBack').addEventListener('click', () => goStep(stepNow(steps()) - 1));
 $('gSkip').addEventListener('click', () => goStep(stepNow(steps()) + 1));
 $('gFields').addEventListener('input', e => {
@@ -2763,15 +2764,17 @@ $('gFields').addEventListener('input', e => {
   else return;
   changed();
 });
+function addVerse(){
+  const l = getShape(), next = withPart(l, 'Verse'), name = next.find(n => !l.includes(n));
+  cur.shape = next; goPart(name);
+  $('gMsg').textContent = name + ' is in your plan. Write it here.';
+}
 function setShape(l){ cur.shape = l; changed(); drawGuide(); }
 $('gFields').addEventListener('change', e => { if(e.target.id === 'gShape' && e.target.value) setShape(shapes[e.target.value][1].slice()); });
 $('gFields').addEventListener('click', e => {
   const t = e.target, d = t.dataset, l = getShape().slice();
   if(t.id === 'gOrder'){ const m = layOut(); drawGuide(); $('gMsg').textContent = m; }
-  else if(t.id === 'gVerse'){
-    const next = withPart(l, 'Verse');
-    cur.shape = next; goPart(next.find(n => !l.includes(n)));
-  }
+  else if(t.id === 'gVerse') addVerse();
   else if(d.go) goPart(d.go);
   else if(t.id === 'gAdd'){ const k = $('gKind').value; setShape(withPart(l, k)); $('gKind').value = k; $('gMsg').textContent = k + ' added.'; $('gAdd').focus(); }
   else if(d.rm){
@@ -3026,7 +3029,7 @@ It helps you write your own songs, from the first idea to a page you can print. 
 4. To move a section, press an arrow.
 5. To remove a section, press ×.
 6. Open **Finish**. Then press **Arrange the lyric sheet**.
-* You can add as many verses as you need.
+* To add a verse quickly, press **+ Add a verse** next to the step buttons. You can add as many verses as you need.
 * If you remove a section from the plan, its words stay on the lyric sheet.
 * When you arrange the lyric sheet, the kit numbers the verses in their new order.
 
