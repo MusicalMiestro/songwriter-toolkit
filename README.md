@@ -4,7 +4,7 @@ A Claude plugin that helps you write your own original songs. It's made for peop
 
 Version 0.30 (beta). Created by Christopher Rowe.
 
-![The guide on the verse 1 step, next to the lyric sheet](docs/guide.png)
+![The Songs page, with buttons to keep writing or start a new song](docs/songs.png)
 
 You bring the story. The kit walks you through it one step at a time, and Claude asks questions when you get stuck. When you're done you have a finished song with chords that you can print.
 
@@ -42,6 +42,8 @@ Claude may ask for permission the first time you save a song or use a Claude but
 
 Not sure where to click? Press **Show me how** and the kit walks you through it, one step at a time. Stuck on a step? Press **Ask me questions**. Your answers can turn into lines.
 
+![The guide on the verse 1 step, next to the lyric sheet](docs/guide.png)
+
 There's also a finished example song called "Porch Light" that you can look through.
 
 ## What's in it
@@ -65,6 +67,8 @@ There's also a finished example song called "Porch Light" that you can look thro
 
 **Help** has 15 step-by-step guides. Press **Walk me through it** and the kit points at each button as you go. It also has short lessons on how songs work.
 
+![Step-by-step help pointing at the play button](docs/help.png)
+
 ![The chord helper with guitar chord pictures](docs/chords.png)
 
 ![Dragging a chord over a line on the chord sheet](docs/chordsheet.png)
@@ -84,7 +88,7 @@ These work in any chat, even without the kit open:
 
 - **Your songs are private.** They save to your own Claude account. Nobody else can see them unless you share your page.
 - **Some buttons use your Claude usage.** That's Chat, Ideas, Build backwards, the Suggestor and the help buttons in the Guide. Rhymes, chords, checks and saving don't.
-- **It doesn't record or make songs.** The only sound is a short chord preview.
+- **It doesn't record or sing.** It can play your chords in time so you can sing along, and that's it.
 - **Making songs with Suno?** Use the [Suno Song Kit](https://github.com/MusicalMiestro/Suno-Song-Kit). You can have both installed.
 
 ## If something goes wrong
