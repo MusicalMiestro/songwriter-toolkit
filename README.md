@@ -2,7 +2,7 @@
 
 A Claude plugin that helps you write your own original songs. It's made for people who are just starting out.
 
-Version 0.10 (beta). Created by Christopher Rowe.
+Version 0.11 (beta). Created by Christopher Rowe.
 
 ![The guide on the verse 1 step, next to the lyric sheet](docs/guide.png)
 
@@ -35,9 +35,9 @@ Claude may ask for permission the first time you save a song or use a Claude but
 1. Open **Write** and pick **Guide**.
 2. Say what the song is about. One small moment works better than a big idea.
 3. Give it a title.
-4. Write the chorus, then two verses. Each step has a short lesson and an example.
-5. Add a bridge, or skip it.
-6. Press **Put my song in that order** and read it out loud.
+4. Check the plan. Keep the usual one, or add, move and remove sections. You can have as many verses as you need.
+5. Write the chorus, then the other sections. Each step has a short lesson and an example.
+6. Press **Arrange the lyric sheet** and read it out loud.
 7. Pick some chords, then save a page to print.
 
 Stuck on a step? Press **Ask me questions**. Your answers can turn into lines.
@@ -52,7 +52,7 @@ There's also a finished example song called "Porch Light" that you can look thro
 
 | Tool | What it does |
 |---|---|
-| Guide | Walks you through a whole song |
+| Guide | Walks you through a whole song, with a plan you can change |
 | Chat | Claude can see your song, and asks questions before it offers lines |
 | Ideas | Things to try when the page is empty |
 | Rhymes | Perfect and near rhymes, plus any slang you add |

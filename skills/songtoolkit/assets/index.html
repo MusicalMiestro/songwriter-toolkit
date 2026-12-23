@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="stk-version" content="0.10">
+<meta name="stk-version" content="0.11">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Songwriter Tool Kit</title>
 <meta name="claude:search" content="A songwriting workspace for beginners. A guided first song walks from idea to chorus to verses to a finished song. Also has a lyric sheet, Claude chat, Build backwards, a Suggestor that can give notes without writing, idea starters, rhymes, a chord helper for guitar and piano, lyric checks, saved songs and a print page.">
@@ -251,6 +251,13 @@ td.r,th.r{text-align:right;white-space:nowrap}
 #gHelp .pickline{margin-top:6px}
 #gHelp ol{margin:8px 0;padding-left:22px}#gHelp li{margin:6px 0}
 
+.parts{list-style:none;margin:12px 0;padding:0}
+.parts li{display:flex;align-items:center;gap:6px;border:1px solid var(--edge);border-radius:8px;padding:6px 6px 6px 12px;margin:0 0 6px!important}
+.parts span{flex:1;min-width:0}
+.parts small{display:block;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.parts .btn{min-width:40px;padding:6px 10px}
+.addpart{display:flex;gap:8px;align-items:end}.addpart>div{flex:1}
+
 /* chords */
 .prog{display:block;width:100%;text-align:left;background:none;border:1px solid var(--edge);border-radius:10px;padding:10px 14px;margin:8px 0}
 .prog.on{border-color:var(--amber);background:var(--desk2)}
@@ -295,7 +302,7 @@ td.r,th.r{text-align:right;white-space:nowrap}
 
 <div id="g-songs">
 <section id="v-library">
-  <p class="lead">All your songs live here. They save by themselves. If you write for more than one band or project, fill in the artist and album to keep them apart.</p>
+  <p class="lead">This page shows all your songs. The kit saves them automatically. To sort songs by band or project, enter an artist and an album.</p>
   <div class="cols">
 <div>
     <div class="panel" id="allSongs">
@@ -320,14 +327,14 @@ td.r,th.r{text-align:right;white-space:nowrap}
     </div>
     <div class="panel" id="verBox">
       <h2>Versions</h2>
-      <p class="small">Save one before a big change. The kit also saves one by itself before a tool changes your lyrics.</p>
+      <p class="small">Save a version before you make a large change. The kit also saves a version before a tool changes your lyrics.</p>
       <div style="display:flex;gap:8px"><input id="vLabel" placeholder="Name it, like: before the new bridge" aria-label="Version name"><button class="btn" id="vSave">Save a version</button></div>
       <div id="vList"></div>
       <div class="paper" id="vView" style="margin-top:14px" hidden></div>
     </div>
     <div class="panel" id="profilePanel">
       <h2 id="pTitle">Artist profile</h2>
-      <p class="small">Who this artist is. Claude reads it on every song by this artist, so they all sound like one person.</p>
+      <p class="small">Describe this artist. Claude reads this profile for each song by the artist.</p>
       <label for="pVoice">How they sing and talk</label><textarea id="pVoice" data-p="voice" style="min-height:70px"></textarea>
       <label for="pThemes">What they write about</label><textarea id="pThemes" data-p="themes" style="min-height:70px"></textarea>
       <label for="pImages">Images and words they keep coming back to</label><textarea id="pImages" data-p="images" style="min-height:60px"></textarea>
@@ -354,14 +361,14 @@ td.r,th.r{text-align:right;white-space:nowrap}
         <textarea id="lyr" spellcheck="true" aria-label="Lyric sheet" placeholder="[Verse 1]&#10;Start writing here, or use the guide..."></textarea>
         <textarea id="notes" spellcheck="true" aria-label="Notes" placeholder="Ideas, titles, lines you might use, the story you want to tell..." hidden></textarea>
         <div class="heart" id="heart" hidden>
-          <p class="small">What the song is really about. Claude reads this every time, so real answers get you better help. Skip any you don't know.</p>
+          <p class="small">These questions define the meaning of the song. Claude reads your answers. Give true details to get better help. All questions are optional.</p>
           <label for="hPremise">This is the song for when...</label><input id="hPremise" data-h="premise" placeholder="...your best friend moves away">
           <label for="hHook">Title or hook phrase (2-6 words)</label><input id="hHook" data-h="hook" placeholder="Half the Garage">
           <label for="hPlace">One place, person or time tied to the song</label><input id="hPlace" data-h="place" placeholder="Sam's driveway, the last week of August">
           <label for="hDetails">What you see, hear, smell and touch there</label><textarea id="hDetails" data-h="details" placeholder="Write for 6 minutes without fixing anything. Packing tape, a busted amp, the dog sitting in the truck..."></textarea>
           <label for="hUnsaid">The one thing you never said out loud</label><input id="hUnsaid" data-h="unsaid" placeholder="I was mad you got to leave first">
           <label for="hQuote">Something they really said, word for word</label><input id="hQuote" data-h="quote" placeholder="&quot;You can keep the amp.&quot;">
-          <p class="small">Real things you can picture go in the verses. The feeling goes in the chorus. What was never said is often the best line in the song.</p>
+          <p class="small">Put real details in the verses. Put the main feeling in the chorus. Words that you did not say aloud can make a strong line.</p>
           <label for="howSung">How it's sung</label><input id="howSung" placeholder="slow, with long notes at the end of each line">
           <label for="hDialect">Accent or slang (leave blank for plain everyday words)</label><input id="hDialect" data-h="dialect">
           <label for="hJobs">What each section does (one line each)</label><textarea id="hJobs" data-h="jobs" placeholder="Verse 1 = packing the truck&#10;Chorus = the garage feels half empty&#10;Verse 2 = the first Friday with no practice&#10;Bridge = I plug in the amp"></textarea>
@@ -381,13 +388,13 @@ td.r,th.r{text-align:right;white-space:nowrap}
     <div id="gFields"></div>
     <div class="row-btns" id="gAsk"></div>
     <div id="gHelp" role="status"></div>
-    <div class="row-btns" style="margin-top:18px"><button class="btn" id="gBack">Back</button><button class="btn hot" id="gNext">Next</button><span class="small" id="gMsg" role="status"></span></div>
+    <div class="row-btns" style="margin-top:18px"><button class="btn" id="gBack">Back</button><button class="btn hot" id="gNext">Next</button><button class="btn" id="gSkip">Skip this step</button><span class="small" id="gMsg" role="status"></span></div>
   </div>
-  <p class="note-bold">You can do the whole guide without Claude. The help buttons use your normal Claude usage, the same as sending a message in a chat.</p>
+  <p class="note-bold">You can complete the Guide without Claude. The help buttons use your normal Claude usage.</p>
 </section>
       <div class="panel chat" id="v-chat">
       <h2>Ask Claude</h2>
-      <p class="small">Claude can see your lyrics, notes and Heart of the song. It asks questions first and won't change your words unless you ask it to.</p>
+      <p class="small">Claude can read your lyrics, notes and Heart of the song. Claude asks questions first. It does not change your words unless you tell it to.</p>
       <p class="small" id="writingAs"></p>
       <div class="msgs" id="msgs"></div>
       <form id="chatForm">
@@ -401,34 +408,34 @@ td.r,th.r{text-align:right;white-space:nowrap}
     </div>
 <section id="v-backwards">
   <h2 class="vh">Build backwards</h2>
-  <p class="lead">Pick the last line first, then write up to it. The end of a section is what people remember, so it gets chosen before anything else. Say it in plain words before you rhyme anything. Do the chorus first, then the verses, then the bridge.</p>
+  <p class="lead">Write the last line of a section first. Then write the lines that go before it. People remember the end of a section best. Use plain words first, and add rhymes last. Start with the chorus. Then do the verses and the bridge.</p>
   <div class="cols wide">
     <div class="panel">
       <div class="g2">
         <div><label for="bkSec" style="margin-top:0">Section</label><select id="bkSec"></select></div>
         <div><label for="bkN" style="margin-top:0">How many lines</label><input id="bkN" type="number" min="2" max="16"></div>
       </div>
-      <label for="bkJob">What this section has to do (optional)</label>
+      <label for="bkJob">The job of this section (optional)</label>
       <input id="bkJob" placeholder="show the kitchen the morning after">
 
       <h3>1. The last line</h3>
-      <p class="small">Say the truest thing in this section. Don't think about rhyme yet.</p>
+      <p class="small">Write the most important statement of this section. Do not use rhymes at this step.</p>
       <input id="bkLast" aria-label="Last line" placeholder="Type your own, or get some ideas">
       <div class="row-btns"><button class="btn" id="bkLastGo">Give me 5 last lines</button></div>
       <div id="bkLastOut"></div>
 
-      <h3>2. Say it plain</h3>
-      <p class="small">What happens in this section? Tell it like a voicemail to a friend. No rhymes. If it's boring here, a rhyme won't save it.</p>
+      <h3>2. Use plain words</h3>
+      <p class="small">Tell what happens in this section. Write as if you leave a voice message for a friend. Do not use rhymes.</p>
       <textarea id="bkPlain" aria-label="The section in plain words" style="min-height:110px" placeholder="You said you'd call when you landed. It's a two-hour flight. I kept my ringer on all Tuesday."></textarea>
       <div class="row-btns"><button class="btn" id="bkPlainGo">Draft it for me</button></div>
 
-      <h3>3. Turn it into lines</h3>
-      <div class="row-btns" style="margin-top:0"><button class="btn hot" id="bkGo">Cut it into lines</button><button class="btn" id="bkBlank">I'll write them myself</button></div>
+      <h3>3. Make the lines</h3>
+      <div class="row-btns" style="margin-top:0"><button class="btn hot" id="bkGo">Cut it into lines</button><button class="btn" id="bkBlank">Write my own lines</button></div>
       <div class="paper" id="bkRows" style="margin-top:12px" hidden></div>
       <p class="small" id="bkMsg" role="status"></p>
 
-      <h3>4. Rhyme, only if it helps</h3>
-      <p class="small">Pick a word that rhymes with your last line, or leave it blank. Claude changes one line at most, and tells you if the plain one was better.</p>
+      <h3>4. Add a rhyme (optional)</h3>
+      <p class="small">Choose a word that rhymes with the last line, or leave the box empty. Claude changes a maximum of one line. Claude tells you if the plain line is better.</p>
       <input id="bkRhyme" aria-label="Rhyme word" autocomplete="off">
       <div id="bkRhymes" style="margin-top:10px"></div>
       <div class="row-btns"><button class="btn" id="bkRhymeGo">Try a rhyme</button></div>
@@ -440,15 +447,15 @@ td.r,th.r{text-align:right;white-space:nowrap}
     <div>
       <div class="panel">
         <h2>Scene bank</h2>
-        <p class="small">Small moments you could film. Tick 2 or 3 for the section you're on. Claude uses them when it writes.</p>
+        <p class="small">A scene is a small moment that a camera can film. Select 2 or 3 scenes for this section. Claude uses them when it writes.</p>
         <div id="scList"></div>
         <div style="display:flex;gap:8px;margin-top:10px"><input id="scNew" placeholder="Your own: her mug still in my sink" aria-label="Add your own scene"><button class="btn" id="scAdd">Add</button></div>
-        <div class="row-btns"><button class="btn hot" id="scGo">Find 12 scenes</button><button class="btn quiet" id="scClear">Clear the unticked ones</button></div>
+        <div class="row-btns"><button class="btn hot" id="scGo">Find 12 scenes</button><button class="btn quiet" id="scClear">Remove the scenes that are not selected</button></div>
         <p class="small" id="scMsg" role="status"></p>
       </div>
       <div class="panel">
         <h2>Finished sections</h2>
-        <p class="small">Lock a section when you're happy with it. Claude can't change a locked one, and the chat is told to leave it alone. You can still edit it yourself.</p>
+        <p class="small">Lock a section when it is complete. The Claude tools do not change a locked section. You can still change it on the lyric sheet.</p>
         <div id="lockList"></div>
       </div>
     </div>
@@ -456,7 +463,7 @@ td.r,th.r{text-align:right;white-space:nowrap}
 </section>
 <section id="v-suggest">
   <h2 class="vh">Suggestor</h2>
-  <p class="lead">Get notes or a fresh take on what you wrote. Pick the whole song, one section, or just a few lines. Nothing changes until you click "Use this suggestion."</p>
+  <p class="lead">Get notes or new ideas for your lyrics. Choose the full song, one section or some lines. Your lyrics do not change until you press "Use this suggestion."</p>
   <div class="row-btns" style="margin:0 0 14px">
     <div class="seg" role="group" aria-label="What to suggest for">
       <button data-scope="song" class="on">Whole song</button>
@@ -488,9 +495,9 @@ td.r,th.r{text-align:right;white-space:nowrap}
         <option value="sound">Sound pass: stresses, syllables, line lengths</option>
         <option value="rhyme">Rhyme pass (do this last): fresher rhymes, meaning stays</option>
       </select>
-      <p class="small">Revising? Go in this order: story, images, soul, words, sound, rhyme. Each pass only fixes its one thing.</p>
+      <p class="small">Do the passes in this order: story, image, soul, word, sound, rhyme. Each pass changes one thing only.</p>
       </div>
-      <label for="sgHint">What you're looking for (optional)</label>
+      <label for="sgHint">What do you want? (optional)</label>
       <textarea id="sgHint" style="min-height:70px" placeholder="Leave it blank and Claude makes the call. Or: does verse 2 make sense, make it angrier, a twist at the end..."></textarea>
       <h3>Rhyme plan</h3>
       <div id="sgPlans"></div>
@@ -513,7 +520,7 @@ td.r,th.r{text-align:right;white-space:nowrap}
   </div>
 </section>
 <section id="v-ideas">
-  <p class="lead">Ways to get going when the page is empty. Send what you like to your notes. The other tools read them.</p>
+  <p class="lead">Use these tools to start a song. Add the results that you like to your notes. The other tools read your notes.</p>
   <div class="cols">
     <div class="panel">
       <label for="idTool" style="margin-top:0">What do you want to do</label>
@@ -539,7 +546,7 @@ td.r,th.r{text-align:right;white-space:nowrap}
   <div id="rout"></div>
   <div class="panel" style="margin-top:20px;max-width:720px">
     <h2>My words</h2>
-    <p class="small">Slang, names and made-up words aren't in the dictionary. Add one with a word it sounds like, and the rhyme finder and syllable counts will know it. Saved to your account, for every song.</p>
+    <p class="small">The dictionary does not contain all slang words and names. To add a word, type the word and a word that sounds the same. The kit saves your words for all songs.</p>
     <div class="g4" style="align-items:end">
       <div><label for="mwWord">New word</label><input id="mwWord" placeholder="rizz" autocomplete="off"></div>
       <div style="grid-column:span 2"><label for="mwLike">Sounds like</label><input id="mwLike" placeholder="fizz" autocomplete="off"></div>
@@ -548,10 +555,10 @@ td.r,th.r{text-align:right;white-space:nowrap}
     <p class="small" id="mwMsg" role="status"></p>
     <div class="words" id="mwList"></div>
   </div>
-  <p class="small">Rhymes go by sound, from the free CMU Pronouncing Dictionary. Click any word to see its rhymes. Near rhymes share the vowel but not the ending, which often keeps a lyric from sounding corny.</p>
+  <p class="small">The kit finds rhymes by sound. The sounds come from the CMU Pronouncing Dictionary. Click a word to see its rhymes. Near rhymes have the same vowel sound but a different end sound.</p>
 </section>
 <section id="v-chords">
-  <p class="lead">Pick a mood and a key. Then pick chords for each part of the song. You only need three or four chords to write a whole song.</p>
+  <p class="lead">Choose a mood and a key. Then choose chords for each section. Three or four chords are sufficient for a full song.</p>
   <div class="panel">
     <div class="g3">
       <div><label for="cMood" style="margin-top:0">Mood</label><select id="cMood"></select></div>
@@ -570,7 +577,7 @@ td.r,th.r{text-align:right;white-space:nowrap}
     <div id="cUsed"></div>
     <label for="cPer">How often do the chords change?</label>
     <select id="cPer"><option value="1">One chord for each line</option><option value="2">Two chords for each line</option></select>
-    <p class="small">Your chords show up over the words on the print page. They're a starting point, so move them wherever they sound right.</p>
+    <p class="small">The print page shows the chords above the words. Use them as a start point. Move a chord if it sounds better in a different place.</p>
     <div class="row-btns"><button class="btn" data-spot="check.print">See the print page</button></div>
   </div>
 </section>
@@ -581,12 +588,12 @@ td.r,th.r{text-align:right;white-space:nowrap}
 <div id="g-check">
 <div id="ckTop">
 <section id="v-check">
-  <p class="lead">Every line gets a syllable count and a red note if it might be hard to sing. These are tips, not grades. If you like a line, keep it.</p>
+  <p class="lead">The kit counts the syllables in each line. A red note shows a line that can be difficult to sing. The notes are only advice. You can ignore them.</p>
   <div class="row-btns jump" id="ckJump"></div>
   <div class="cols wide">
     <div>
       <div class="stats" id="stats"></div>
-      <div class="panel" id="ckFeel"><h2>Feel check</h2><p class="small">Looks for worn-out phrases, vague words and verses that repeat.</p><div id="fcheck"></div>
+      <div class="panel" id="ckFeel"><h2>Feel check</h2><p class="small">This check finds overused phrases, vague words and verses that repeat.</p><div id="fcheck"></div>
         <h3>Things only you can judge</h3>
         <div class="checklist" id="humanChecks"></div>
       </div>
@@ -609,7 +616,7 @@ td.r,th.r{text-align:right;white-space:nowrap}
   <div id="printBtns" style="margin-top:28px">
     <h2>Print or share</h2>
     <div class="row-btns"><label class="inline" style="margin:0"><input type="checkbox" id="prChords" checked> Show chords</label><button class="btn hot" id="prGo">Save a page to print</button><button class="btn" id="prCopy">Copy the page</button></div>
-    <p class="small" id="prMsg" role="status">Save the page, then open the file and it's ready to print. If you copy it into a document, use a font like Courier so the chords line up.</p>
+    <p class="small" id="prMsg" role="status">Save the page. Then open the file to print it. If you copy the page into a document, use the Courier font. This font keeps the chords above the correct words.</p>
   </div>
   <div class="paper" id="printPage"></div>
 </section>
@@ -633,7 +640,7 @@ td.r,th.r{text-align:right;white-space:nowrap}
 
 </main>
 
-<footer class="credit"><span>Songwriter Tool Kit, version 0.10 (beta)</span><span>Created by Christopher Rowe</span></footer>
+<footer class="credit"><span>Songwriter Tool Kit, version 0.11 (beta)</span><span>Created by Christopher Rowe</span></footer>
 
 <script>
 {
@@ -699,7 +706,7 @@ function newId(){ return 's' + Date.now().toString(36) + Math.random().toString(
 function blankSong(){
   return {id:newId(), artist:'', album:'', title:'Untitled song', lyrics:'', notes:'',
     bpm:120, beats:4, unit:4, feel:1, target:'3:00', chat:[], heart:{}, checks:{}, versions:[], scenes:[], locked:[], back:{}, howSung:'', rhyme:{},
-    chords:{}, perLine:1, step:0, drafts:{},   // step and drafts belong to the guide
+    chords:{}, perLine:1, at:'', shape:null, drafts:{},   // these three belong to the guide
     saved:0, edited:Date.now()};
 }
 
@@ -1368,10 +1375,10 @@ function diffHtml(oldText, newText){
 }
 
 const modeInfo = {
-  notes:'Claude says what works and asks a question or two. You do the writing.',
-  light:'Changes a few words. Same number of lines, same line breaks.',
-  add:"Writes the sections you don't have yet, in the same shape as yours. Your lines don't move.",
-  rewrite:'Claude can change anything in the part you picked.'
+  notes:'Claude tells you what is good and asks one or two questions. Claude does not write lines.',
+  light:'Claude changes a few words. The number of lines stays the same.',
+  add:'Claude writes the sections that are missing. Your lines do not change.',
+  rewrite:'Claude can change all the words in your selection.'
 };
 let sgMode = 'notes';
 function modeNow(){ return sgMode === 'add' && sgScope !== 'song' ? 'light' : sgMode; }
@@ -2235,6 +2242,7 @@ function sameSecs(){ return parseSong(cur.lyrics).secs.filter(s => s.head >= 0 &
 
 function drawBack(){
   const names = ['Chorus','Verse 1','Verse 2','Bridge','Pre-Chorus','Post-Chorus','Final Chorus','Intro','Outro'];
+  getShape().forEach(n => { if(!noWords(n) && !names.some(x => same(x, n))) names.push(n); });
   const mine = parseSong(cur.lyrics).secs.filter(s => s.head >= 0 && !/^end$/i.test(s.name)).map(s => s.name);
   mine.forEach(n => { if(!names.some(x => x.toLowerCase() === n.toLowerCase())) names.push(n); });
   if(!names.includes(bkSec)) bkSec = 'Chorus';
@@ -2533,131 +2541,282 @@ $('idSheet').addEventListener('click', e => {
 });
 drawIdea();
 
-/* ---------- guided first song ---------- */
+/* ---------- the guide ---------- */
 // h = a box on Heart of the song, sec = writes that section on the lyric sheet
 const guide = [
-  {name:'Idea', title:'What is your song about?',
-    lesson:'Pick one moment, not your whole life. A small true thing is easier to write than a big idea like "love."',
+  {name:'Idea', title:'Choose the subject of your song',
+    lesson:'Choose one moment. Do not try to tell your full life story. A small, true event is easier to write about than a large idea such as "love."',
     eg:'"This is the song for when your best friend moves away."',
-    fields:[['premise','This is the song for when...',''], ['place','Where are you, and who is there?',''], ['details','Name 3 things you can see or hear there','Packing tape, a busted amp, the dog in the truck']],
+    fields:[['premise','Complete this sentence: This is the song for when...',''], ['place','Where are you, and who is with you?',''], ['details','Write 3 things that you can see or hear there','Packing tape, a busted amp, the dog in the truck']],
     ask:{btn:'Ask me questions', kind:'q', job:'Ask 3 short, friendly questions that would help this beginner find the one real moment their song is about. Aim at objects, places and things people said. If they already filled some in, ask about those.'}},
-  {name:'Title', title:'Give it a title',
-    lesson:'The title is usually the line people sing back, called the hook. Keep it to 2 to 6 words. Try something somebody would really say, or an object from your moment.',
+  {name:'Title', title:'Write the title',
+    lesson:'The title is usually the line that people remember. This line is the hook. Use 2 to 6 words. Use words that a person would say, or name an object from your moment.',
     eg:'Half the Garage',
     fields:[['hook','Your title','']],
     ask:{btn:'Give me 5 titles to pick from', kind:'pick', job:'Give 5 titles of 2 to 6 words, built from their own details. Make them really different from each other.'}},
+  {name:'Plan', title:'Plan the sections',
+    lesson:'This list shows the sections of your song in order. The usual plan is ready to use. To keep it, press Next. To change it, add, move or remove sections. You can change the plan at any time. A song that tells a long story can have 3 or 4 verses.', eg:''},
+  {name:'Finish', title:'Complete the song'}
+];
+// one of these for each part in the plan
+const partSteps = [
   {name:'Chorus', title:'Write the chorus', sec:'Chorus', n:4,
-    lesson:'The chorus says the main feeling in plain words. It repeats, so keep it to about 4 short lines and put your title in the first or last one. Say it like a text to a friend. It doesn\'t have to rhyme yet.',
+    lesson:'The chorus tells the main feeling. It repeats, so keep it short. Write approximately 4 short lines. Put the title in the first line or the last line. Use plain words. Rhymes are not necessary at this step.',
     eg:'Half the garage is empty now\nHalf the noise is gone\nI still leave you room to park\nI still turn your amp on',
     ask:{btn:'Ask me questions', kind:'q', job:'Ask 3 short questions that would help this beginner find what their chorus wants to say. Don\'t write any lines.'},
     ask2:{btn:'Show me first lines', kind:'line', job:'Give 4 choices for a FIRST LINE of the chorus only. Short, plain and easy to sing. At least two should use the title.'}},
   {name:'Verse 1', title:'Write verse 1', sec:'Verse 1', n:4,
-    lesson:'The verse tells the story. Show us where we are and what is happening. Use things a camera could film, and save the big feeling for the chorus.',
+    lesson:'A verse tells the story. Show the place and the action. Write about things that a camera can film. Keep the main feeling for the chorus.',
     eg:'Your dad backed up the moving truck\nYou taped the last box down\nYou said, "You can keep the amp"\nI couldn\'t make a sound',
     ask:{btn:'Ask me questions', kind:'q', job:'Ask 3 short questions about what happens in verse 1. Aim at what a camera would see, and what somebody said. Don\'t write any lines.'},
     ask2:{btn:'Show me first lines', kind:'line', job:'Give 4 choices for a FIRST LINE of verse 1 only. Each one puts us in the place with something we can picture. Don\'t name the feeling.'}},
   {name:'Verse 2', title:'Write verse 2', sec:'Verse 2', n:4,
-    lesson:'Verse 2 moves the story ahead. What happened next? What changed? If it says the same thing as verse 1, pick a later day.',
+    lesson:'Verse 2 moves the story forward. Tell what happened next, or what changed. If verse 2 repeats verse 1, choose a later day.',
     eg:'Friday came at seven o\'clock\nI tuned up on my own\nPlayed the one you always rushed\nIt took so long alone',
     ask:{btn:'Ask me questions', kind:'q', job:'Ask 3 short questions that help the writer find what happens in verse 2. It has to be later than verse 1, or show something new. Don\'t write any lines.'},
     ask2:{btn:'Show me first lines', kind:'line', job:'Give 4 choices for a FIRST LINE of verse 2 only. Time has moved on since verse 1.'}},
-  {name:'Bridge', title:'Add a bridge, or skip it', sec:'Bridge', n:4, skip:true,
-    lesson:'A bridge shows up once, near the end. It says something the rest of the song hasn\'t, like a new thought or the thing you never said. Lots of good songs don\'t have one.',
+  {name:'Bridge', title:'Write a bridge (optional)', sec:'Bridge', n:4, skip:true,
+    lesson:'A bridge occurs one time, near the end. It gives the listener new information. For example, use a new thought, or words that you did not say before. A bridge is optional.',
     eg:'I was mad you got to leave\nI never told you so',
     ask:{btn:'Ask me questions', kind:'q', job:'Ask 2 short questions that could turn into a bridge. Aim at what the writer never said out loud, or what they know now that they didn\'t know before.'}},
-  {name:'Finish', title:'Put it together'}
+  {name:'Pre-Chorus', sec:'Pre-Chorus', title:'Write the pre-chorus',
+    lesson:'A pre-chorus comes before the chorus. Write 2 to 4 lines that prepare the listener for the chorus. Usually, the words stay the same each time.',
+    eg:'And I keep looking down the street\nLike you forgot a box'},
+  {name:'Post-Chorus', sec:'Post-Chorus', title:'Write the post-chorus',
+    lesson:'A post-chorus comes immediately after the chorus. Keep it short and easy to sing. You can repeat a few words.',
+    eg:'Leave the amp on\nLeave the amp on'},
+  {name:'Final Chorus', sec:'Final Chorus', title:'Write the final chorus',
+    lesson:'Copy your chorus. Then change one or two lines. The change must show what is different at the end of the story.',
+    eg:'Half the garage is empty now\nI put a drum kit in\nI still leave you room to park\nFor when you come again'},
+  {name:'Intro', sec:'Intro', title:'Write the intro',
+    lesson:'An intro comes before the first verse. Write 1 or 2 lines. If your intro has no words, remove this section from the plan.',
+    eg:'Friday night\nGarage door up'},
+  {name:'Outro', sec:'Outro', title:'Write the outro',
+    lesson:'An outro is the last section. Repeat a line from the song, or show one last picture.',
+    eg:'I still turn your amp on'}
 ];
+const lessonOf = {
+  verse:{lesson:'Give each verse a different job. Move to a later day, show the view of a different person, or tell how the story ends. If this verse repeats an earlier verse, remove it.',
+    eg:'You called me up in late July\nYou found a band out there\nI said the garage was doing fine\nI said it from your chair'},
+  other:{lesson:'Decide the job of this section. Make sure that no other section does the same job. Keep the section short.', eg:''}
+};
+function partStep(name){
+  const p = partSteps.find(x => x.name.toLowerCase() === name.toLowerCase());
+  if(p && p.ask) return p;
+  const low = name.toLowerCase();
+  return Object.assign({name, sec:name, title:'Write ' + (/\d/.test(name) ? '' : 'the ') + low}, p || (/^verse/.test(low) ? lessonOf.verse : lessonOf.other), {
+    ask:{btn:'Ask me questions', kind:'q', job:`Ask 3 short questions that help the writer find what the ${low} should say. It has to add something the other parts don't. Don't write any lines.`},
+    ask2:{btn:'Show me first lines', kind:'line', job:`Give 4 choices for a FIRST LINE of the ${low} only. Fit what's already written and don't repeat it.`}});
+}
+
+/* the plan: which parts the song has, in order. a part that repeats is in there more than once */
+const basicShape = ['Verse 1','Chorus','Verse 2','Chorus','Bridge','Chorus'];
+const shapes = [
+  ['Verses, choruses and a bridge', basicShape],
+  ['Short song, no bridge', ['Verse 1','Chorus','Verse 2','Chorus']],
+  ['Three verses', ['Verse 1','Chorus','Verse 2','Chorus','Verse 3','Chorus']],
+  ['Three verses and a bridge', ['Verse 1','Chorus','Verse 2','Chorus','Bridge','Verse 3','Chorus']],
+  ['With a pre-chorus', ['Verse 1','Pre-Chorus','Chorus','Verse 2','Pre-Chorus','Chorus','Bridge','Chorus']],
+  ['Story song, four verses and no chorus', ['Verse 1','Verse 2','Verse 3','Verse 4']]
+];
+const partKinds = ['Verse','Chorus','Pre-Chorus','Post-Chorus','Bridge','Final Chorus','Intro','Instrumental','Outro'];
+const same = (a, b) => a.toLowerCase() === b.toLowerCase();
+const noWords = n => /^(instrumental|solo|interlude|break)/i.test(n);
+const headed = () => parseSong(cur.lyrics).secs.filter(s => s.head >= 0);
+
+function withPart(list, kind){
+  const l = list.slice(), isCh = n => /^chorus$/i.test(n);
+  const put = (i, ...x) => l.splice(i < 0 ? l.length : i, 0, ...x);
+  const end = l.findIndex(n => /^outro/i.test(n));
+  if(kind === 'Verse'){
+    const n = Math.max(0, ...l.map(x => +(x.match(/^verse (\d+)$/i) || [])[1] || 0)) + 1;
+    const has = k => l.some(x => same(x, k)) ? [k] : [];
+    put(l.findIndex(x => /^(bridge|final|last|outro)/i.test(x)), 'Verse ' + n, ...(l.some(isCh) ? [...has('Pre-Chorus'), 'Chorus', ...has('Post-Chorus')] : []));
+  }
+  else if(kind === 'Intro') put(0, kind);
+  else if(/^(Pre|Post)-/.test(kind) && !l.some(n => same(n, kind)) && l.some(isCh)) return l.flatMap(n => !isCh(n) ? [n] : kind[1] === 'r' ? [kind, n] : [n, kind]);
+  else if(kind === 'Bridge' || kind === 'Instrumental'){
+    let i = l.length - 1;
+    while(i >= 0 && !/^(final |last )?chorus$/i.test(l[i])) i--;
+    if(i > 0 && /^pre/i.test(l[i-1])) i--;
+    put(i > 0 ? i : end, kind);
+  }
+  else put(end, kind);
+  return l;
+}
+// no plan yet: go by the sheet if the song is already laid out, or start with the basic one
+function getShape(){
+  if(cur.shape) return cur.shape;
+  const names = headed().map(s => s.name), uniq = names.filter((n,i) => names.findIndex(x => same(x, n)) === i);
+  const extra = uniq.filter(n => !basicShape.some(b => same(b, n)));
+  if(uniq.length < names.length || (names.length > 2 && extra.length)) return names;
+  return extra.reduce((l, n) => /^verse 3$/i.test(n) ? withPart(l, 'Verse') : partKinds.includes(n) ? withPart(l, n) : l.concat(n), basicShape);
+}
+// chorus first, then the rest in order
+function steps(){
+  const l = getShape().filter((n,i,a) => !noWords(n) && a.findIndex(x => same(x, n)) === i);
+  const ch = l.filter(n => /^chorus$/i.test(n));
+  return [...guide.slice(0,3), ...ch.concat(l.filter(n => !ch.includes(n))).map(partStep), guide[3]];
+}
+function stepNow(list){
+  if(!cur.at) cur.at = ['Idea','Title','Chorus','Verse 1','Verse 2','Bridge','Finish'][cur.step || 0] || 'Idea';   // songs from 0.10
+  const i = list.findIndex(s => same(s.name, cur.at));
+  return i < 0 ? 2 : i;
+}
+function goStep(n){ const l = steps(); cur.at = l[Math.max(0, Math.min(l.length-1, n))].name; changed(); drawGuide(); }
+function goPart(name){ cur.at = name; changed(); drawGuide(); }
+
 const linesOf = name => { const x = parseSong(cur.lyrics), s = x.secs.find(s => s.head >= 0 && s.name.toLowerCase() === name.toLowerCase()); return s ? s.sung.map(i => x.lines[i]).join('\n') : ''; };
 const stepDone = s => s.sec ? !!linesOf(s.sec) : s.fields ? !!(cur.heart[s.fields[0][0]] || '').trim() : false;
 let gBusy = false;
 
+// same part on the sheet twice with different words, so one box can't stand for both
+function mixed(name){
+  const x = parseSong(cur.lyrics);
+  return new Set(x.secs.filter(s => s.head >= 0 && same(s.name, name)).map(s => s.sung.map(i => x.lines[i].trim()).join('\n'))).size > 1;
+}
 function drawGuide(){
-  const at = cur.step, s = guide[at];
-  $('gSteps').innerHTML = guide.map((g,i) => `<li><button data-step="${i}" class="${stepDone(g) ? 'did' : ''}${i === at ? ' on' : ''}"${i === at ? ' aria-current="step"' : ''}>${i+1}. ${g.name}</button></li>`).join('');
+  const list = steps(), at = stepNow(list), s = list[at];
+  $('gSteps').innerHTML = list.map((g,i) => `<li><button data-step="${i}" class="${stepDone(g) ? 'did' : ''}${i === at ? ' on' : ''}"${i === at ? ' aria-current="step"' : ''}>${i+1}. ${esc(g.name)}</button></li>`).join('');
   $('gTitle').textContent = s.title;
-  $('gLesson').innerHTML = s.lesson ? `<div class="lesson"><p>${esc(s.lesson)}</p><p class="small">Example: <i>${s.sec ? '\n' : ''}${esc(s.eg)}</i></p></div>` : '';
+  $('gLesson').innerHTML = s.lesson ? `<div class="lesson"><p>${esc(s.lesson)}</p>${s.eg ? `<p class="small">Example: <i>${s.sec ? '\n' : ''}${esc(s.eg)}</i></p>` : ''}</div>` : '';
   let html = (s.fields || []).map(([k,label,ph]) => `<label for="g-${k}">${label}</label>` + (k === 'details' ? `<textarea id="g-${k}" data-g="${k}" placeholder="${ph}">${esc(cur.heart[k])}</textarea>` : `<input id="g-${k}" data-g="${k}" value="${esc(cur.heart[k])}">`)).join('');
   if(s.sec){
-    const locked = isLocked(s.sec), draft = cur.drafts[s.sec];
-    html = `<label for="gText">Your ${esc(s.sec.toLowerCase())}, one line at a time</label><textarea id="gText" style="min-height:150px"${locked ? ' disabled' : ''}>${esc(locked || draft == null ? linesOf(s.sec) : draft)}</textarea>` + (locked ? '<p class="small">This section is locked. You can unlock it on Build backwards.</p>' : '');
+    const mix = mixed(s.sec), off = mix || isLocked(s.sec), draft = cur.drafts[s.sec];
+    html = `<label for="gText">Your ${esc(s.sec.toLowerCase())}, one line at a time</label><textarea id="gText" style="min-height:150px"${off ? ' disabled' : ''}>${esc(off || draft == null ? linesOf(s.sec) : draft)}</textarea>`
+      + (mix ? '<p class="small">The lyric sheet has more than one version of this section. Make changes on the lyric sheet.</p>' : off ? '<p class="small">This section is locked. To unlock it, open Build backwards.</p>' : '');
   }
-  if(at === guide.length-1) html = finishHtml();
+  if(s.name === 'Plan') html = planHtml();
+  if(s.name === 'Finish') html = finishHtml();
   $('gFields').innerHTML = html;
   $('gAsk').innerHTML = [s.ask, s.ask2].map((a,i) => a ? `<button class="btn" data-ask="${i ? 'ask2' : 'ask'}">${a.btn}</button>` : '').join('');
   $('gHelp').innerHTML = ''; $('gMsg').textContent = '';
-  $('gBack').hidden = !at; $('gNext').hidden = at === guide.length-1;
-  $('gNext').textContent = s.sec ? 'Put it on my sheet' : 'Next';
+  $('gBack').hidden = !at; $('gNext').hidden = s.name === 'Finish';
+  $('gSkip').hidden = !s.sec || !!linesOf(s.sec);
+  $('gNext').textContent = s.sec ? 'Add to lyric sheet' : 'Next';
+}
+function planHtml(){
+  const l = getShape();
+  return `<label for="gShape">Use a common plan</label><select id="gShape"><option value="">Choose a plan</option>${shapes.map((x,i) => `<option value="${i}">${x[0]}</option>`).join('')}</select>
+    <ol class="parts">${l.map((n,i) => `<li><span>${esc(n)}<small>${noWords(n) ? 'Music only' : esc(linesOf(n).split('\n')[0]) || 'Not written'}</small></span>
+      <button class="btn" data-mv="${i},-1" aria-label="Move ${esc(n)} up"${i ? '' : ' disabled'}>↑</button><button class="btn" data-mv="${i},1" aria-label="Move ${esc(n)} down"${i < l.length-1 ? '' : ' disabled'}>↓</button><button class="btn" data-rm="${i}" aria-label="Remove ${esc(n)}"${l.length > 1 ? '' : ' disabled'}>×</button></li>`).join('')}</ol>
+    <div class="addpart"><div><label for="gKind">Add a section</label><select id="gKind">${partKinds.map(k => `<option>${k}</option>`).join('')}</select></div><button class="btn" id="gAdd">Add</button></div>
+    <p class="small">If you change the plan, your words stay on the lyric sheet.</p>`;
 }
 function finishHtml(){
-  const missing = guide.filter(s => s.sec && !s.skip && !linesOf(s.sec)).map(s => s.name.toLowerCase());
-  if(missing.length) return `<p>You still need: <b>${missing.join(', ')}</b>. Go back to those steps, or keep going with what you have.</p>`;
-  return `<p>You have all the parts. Most songs go verse, chorus, verse, chorus, bridge, chorus.</p>
-    <ol><li><button class="btn" id="gOrder">Put my song in that order</button></li>
-    <li>Read it out loud. Change any line that trips you up.</li>
-    <li><button class="btn" data-spot="check.lines">Check my lyrics</button></li>
-    <li><button class="btn" data-spot="write.chords">Pick some chords</button></li>
-    <li><button class="btn" data-spot="check.print">Print it</button></li></ol>
-    <p>It doesn't have to be perfect. Finish it, then start the next one. That's how people get good.</p>`;
+  const parts = steps().filter(s => s.sec), left = parts.filter(s => !linesOf(s.sec));
+  const go = left.map(s => `<button class="btn" data-go="${esc(s.name)}">${esc(s.name)}</button>`).join('');
+  const more = '<div class="row-btns"><button class="btn" id="gVerse">Add a verse</button><button class="btn" data-go="Plan">Change the plan</button></div>';
+  if(left.length === parts.length && !cur.lyrics.trim()) return `<p>The lyric sheet is empty. Choose a section to write first.</p><div class="row-btns">${go}</div>${more}`;
+  return (left.length ? `<p>These sections are not written. Write them now, or continue without them.</p><div class="row-btns">${go}</div>` : '<p>All the sections are written.</p>') +
+    `<p><b>Your plan:</b> ${getShape().map(esc).join(', ')}</p>${more}
+    <ol><li><button class="btn" id="gOrder">Arrange the lyric sheet</button></li>
+    <li>Read the song aloud. Change the lines that are difficult to say.</li>
+    <li><button class="btn" data-spot="check.lines">Check the lyrics</button></li>
+    <li><button class="btn" data-spot="write.chords">Choose the chords</button></li>
+    <li><button class="btn" data-spot="check.print">Print the song</button></li></ol>`;
 }
-// verse, chorus, verse, chorus, bridge, chorus. only touches a song that's still just the basic parts
+// puts the sheet in the plan's order. anything that isn't in the plan goes at the end, so no words get lost
 function layOut(){
-  const {secs:ss} = parseSong(cur.lyrics), get = n => linesOf(n);
-  if(ss.some(s => !/^(verse 1|verse 2|chorus|bridge)$/i.test(s.name) || s.tags.length)) return 'Your song has other parts in it, so I left the order alone. You can copy and paste the chorus yourself.';
-  const ch = ss.filter(s => /^chorus$/i.test(s.name)), all = parseSong(cur.lyrics).lines;
-  const same = new Set(ch.map(s => s.sung.map(i => all[i].trim()).join('\n')));
-  if(same.size > 1) return 'Your choruses are different from each other, so I left them alone.';
-  const names = ['Verse 1','Chorus','Verse 2','Chorus'].concat(get('Bridge') ? ['Bridge','Chorus'] : []);
-  const keepGaps = n => { const s = ss.find(x => x.name.toLowerCase() === n.toLowerCase()); return all.slice(s.head + 1, s.end).join('\n'); };
-  const next = names.map(n => `[${n}]\n${keepGaps(n)}`).join('\n\n');
-  if(next === cur.lyrics.trim()) return "It's already in that order.";
+  const {lines} = parseSong(cur.lyrics), ss = headed(), shape = getShape();
+  if(!ss.length) return 'The lyric sheet has no section names, such as [Verse 1]. Add section names first.';
+  const body = s => lines.slice(s.head + 1, s.end).join('\n').trim();
+  const used = [], seen = {}, skipped = [];
+  shape.forEach(n => {
+    const k = n.toLowerCase(), all = ss.filter(s => same(s.name, n)), i = seen[k] = (seen[k] || 0) + 1;
+    if(all.length) used.push(all[i-1] || all[0]);
+    else if(noWords(n)) used.push({name:n, blank:true});
+    else if(!skipped.includes(n)) skipped.push(n);
+  });
+  const extra = ss.filter(s => !used.some(u => !u.blank && (u === s || (same(u.name, s.name) && body(u) === body(s)))));
+
+  // number the verses again in case they moved
+  const num = {}, old = used.concat(extra).map(s => s.name).concat(shape, cur.locked, Object.keys(cur.drafts), Object.keys(cur.back), cur.scenes.map(x => x.sec || ''));
+  let n = 0;
+  old.forEach(x => { if(/^verse \d+$/i.test(x) && !num[x.toLowerCase()]) num[x.toLowerCase()] = 'Verse ' + (++n); });
+  const now = x => num[String(x).toLowerCase()] || x;
+  const top = lines.slice(0, ss[0].head).join('\n').trim();
+  const next = (top ? [top] : []).concat(used.concat(extra).map(s => {
+    const head = s.blank ? `[${s.name}]` : lines[s.head].trim().replace(s.name, now(s.name)), b = s.blank ? '' : body(s);
+    return b ? head + '\n' + b : head;
+  })).join('\n\n');
+
+  const note = (skipped.length ? ` Not written: ${skipped.map(now).join(', ')}.` : '') + (extra.length ? ` Not in the plan, moved to the end: ${extra.map(s => now(s.name)).join(', ')}.` : '');
+  if(next === cur.lyrics.trim()) return "The lyric sheet is already in this order." + note;
   snapshot('Before putting it in order', true);
+  const keys = o => Object.fromEntries(Object.entries(o).map(([k,v]) => [now(k), v]));
+  cur.shape = shape.map(now); cur.locked = cur.locked.map(now);
+  cur.drafts = keys(cur.drafts); cur.back = keys(cur.back);
+  cur.scenes.forEach(x => { if(x.sec) x.sec = now(x.sec); });
   setLyrics(next);
-  return 'Done. Look at your lyric sheet.';
+  return 'The lyric sheet is now in the order of your plan.' + note;
 }
 function setLyrics(t){ cur.lyrics = t; $('lyr').value = t; writeCount(); changed(); }
 
-$('gSteps').addEventListener('click', e => { const b = e.target.closest('[data-step]'); if(b){ cur.step = +b.dataset.step; changed(); drawGuide(); } });
-$('gBack').addEventListener('click', () => { cur.step--; changed(); drawGuide(); });
+$('gSteps').addEventListener('click', e => { const b = e.target.closest('[data-step]'); if(b) goStep(+b.dataset.step); });
+$('gBack').addEventListener('click', () => goStep(stepNow(steps()) - 1));
+$('gSkip').addEventListener('click', () => goStep(stepNow(steps()) + 1));
 $('gFields').addEventListener('input', e => {
   const k = e.target.dataset.g;
   if(k){ cur.heart[k] = e.target.value; const h = document.querySelector(`[data-h="${k}"]`); if(h) h.value = e.target.value; }
-  else if(e.target.id === 'gText') cur.drafts[guide[cur.step].sec] = e.target.value;
+  else if(e.target.id === 'gText') { const l = steps(); cur.drafts[l[stepNow(l)].sec] = e.target.value; }
+  else return;
   changed();
 });
-$('gFields').addEventListener('click', e => { if(e.target.id === 'gOrder') $('gMsg').textContent = layOut(); });
+function setShape(l){ cur.shape = l; changed(); drawGuide(); }
+$('gFields').addEventListener('change', e => { if(e.target.id === 'gShape' && e.target.value) setShape(shapes[e.target.value][1].slice()); });
+$('gFields').addEventListener('click', e => {
+  const t = e.target, d = t.dataset, l = getShape().slice();
+  if(t.id === 'gOrder'){ const m = layOut(); drawGuide(); $('gMsg').textContent = m; }
+  else if(t.id === 'gVerse'){
+    const next = withPart(l, 'Verse');
+    cur.shape = next; goPart(next.find(n => !l.includes(n)));
+  }
+  else if(d.go) goPart(d.go);
+  else if(t.id === 'gAdd'){ const k = $('gKind').value; setShape(withPart(l, k)); $('gKind').value = k; $('gMsg').textContent = k + ' added.'; $('gAdd').focus(); }
+  else if(d.rm){
+    const [n] = l.splice(+d.rm, 1); setShape(l);
+    if(linesOf(n) && !l.some(x => same(x, n))) $('gMsg').textContent = n + ' is not in the plan now. The words are still on the lyric sheet.';
+  }
+  else if(d.mv){
+    const [i, by] = d.mv.split(',').map(Number);
+    l.splice(i + by, 0, l.splice(i, 1)[0]); setShape(l);
+    const b = document.querySelector(`[data-mv="${i + by},${by}"]`); if(b) b.focus();
+  }
+});
 $('gNext').addEventListener('click', () => {
-  const s = guide[cur.step];
+  const l = steps(), at = stepNow(l), s = l[at];
   let note = '';
-  if(s.sec && !isLocked(s.sec)){
+  if(s.sec && !isLocked(s.sec) && !mixed(s.sec)){
     const words = $('gText').value.split('\n').map(l => l.trim()).filter(Boolean);
-    if(!words.length && !s.skip){ $('gMsg').textContent = 'Write at least one line first. It can be a bad one. You can fix it later.'; $('gText').focus(); return; }
+    if(!words.length && !s.skip){ $('gMsg').textContent = 'Write one line or more. You can change it later.'; $('gText').focus(); return; }
     if(words.length && words.join('\n') !== linesOf(s.sec)){
       snapshot('Before the guide changed ' + s.sec, true);
       setLyrics(putSection(s.sec, words));
-      note = s.sec + ' is on your lyric sheet.';
+      note = s.sec + ' is on the lyric sheet.';
     }
     delete cur.drafts[s.sec];
   }
   // name the song after the hook if it doesn't have a real title
   if(s.name === 'Title' && cur.heart.hook && /^(untitled song|my first song)$/i.test(cur.title)){ cur.title = cur.heart.hook.trim(); $('lTitle').value = cur.title; fillPicker(); }
-  cur.step++; changed(); drawGuide();
+  goStep(at + 1);
   $('gMsg').textContent = note;
 });
 $('gAsk').addEventListener('click', async e => {
-  const a = guide[cur.step][e.target.dataset.ask];
+  const l0 = steps(), s = l0[stepNow(l0)], a = s[e.target.dataset.ask];
   if(!a || gBusy) return;
-  const song = cur, at = cur.step, btn = e.target, draft = $('gText') ? $('gText').value.trim() : '';
+  const song = cur, btn = e.target, draft = $('gText') ? $('gText').value.trim() : '';
   gBusy = true; btn.disabled = true; $('gHelp').innerHTML = '<p class="small">Thinking...</p>';
   let html = '';
   try{
-    const out = await askJSON(`The writer is on the "${guide[at].name}" step of their first song.${draft ? '\nWhat they have so far for this part:\n' + draft : ''}\n${a.job}\nAnswer with JSON only: {"list":["...","..."]}`);
+    const out = await askJSON(`The writer is on the "${s.name}" step of their song. The plan is: ${getShape().join(', ')}.${draft ? '\nWhat they have so far for this part:\n' + draft : ''}\n${a.job}\nAnswer with JSON only: {"list":["...","..."]}`);
     const l = strs(out.list).slice(0, 5);
     if(!l.length) html = '<p>Nothing came back. Try again.</p>';
-    else if(a.kind === 'q') html = `<ol>${l.map(x => `<li>${esc(x)}</li>`).join('')}</ol><p class="small">Answer them in your own words. Your answers are your lines.</p>`;
+    else if(a.kind === 'q') html = `<ol>${l.map(x => `<li>${esc(x)}</li>`).join('')}</ol><p class="small">Answer in your own words. You can use your answers as lines.</p>`;
     else html = l.map(x => `<button class="btn pickline" data-take="${esc(x)}">${esc(x)}</button>`).join('');
   }catch(err){ html = `<p>${esc(aiErr(err))}</p>`; }
   gBusy = false; btn.disabled = false;
-  if(cur === song && cur.step === at) $('gHelp').innerHTML = html;
+  if(cur === song && steps()[stepNow(steps())].name === s.name) $('gHelp').innerHTML = html;
 });
 $('gHelp').addEventListener('click', e => {
   const t = e.target.dataset.take; if(t === undefined) return;
@@ -2811,7 +2970,7 @@ $('prGo').addEventListener('click', async () => {
     if(!dl){ say("Saving a file doesn't work here. Use Copy the page and paste it into a document."); return; }
     const name = songLabel(cur).replace(/[^\w ]+/g, '').trim() || 'my song';
     await dl.save({filename:name + '.html', data:`<!DOCTYPE html><html><head><meta charset="utf-8"><title>${esc(songLabel(cur))}</title><style>${printCss}</style></head><body onload="print()">${$('printPage').innerHTML}</body></html>`});
-    say('Saved. Open the file and your print box should pop up.');
+    say('The page is saved. Open the file to print it.');
   }catch(e){ say("The file didn't save. Try again, or use Copy the page."); }
 });
 $('prCopy').addEventListener('click', e => copyText(printText(), e.target));
@@ -2853,149 +3012,174 @@ It helps you write your own songs, from the first idea to a page you can print. 
 - **Help and lessons** is this page.
 
 # Write your first song | write.guide
-1. Open **Write** and pick **Guide**.
-2. Follow the steps in order. Each one has a short lesson and an example.
-3. Type your own words in the box.
-4. If you get stuck, press **Ask me questions**. Your answers can turn into lines.
-5. Press **Put it on my sheet** to go to the next step.
-* You can jump to any step. Nothing is locked in.
+1. Open **Write**. Then open **Guide**.
+2. Do the steps in order. Each step has a short lesson and an example.
+3. Type your words in the box.
+4. If you need help, press **Ask me questions**.
+5. Press **Add to lyric sheet** to go to the next step.
+* You can open the steps in any order. To go past a step, press **Skip this step**.
+
+# Add verses and other sections | write.guide
+1. In the **Guide**, open **Plan**.
+2. Choose a common plan, or keep the plan that you see.
+3. To add a section, choose it below **Add a section**. Then press **Add**.
+4. To move a section, press an arrow.
+5. To remove a section, press ×.
+6. Open **Finish**. Then press **Arrange the lyric sheet**.
+* You can add as many verses as you need.
+* If you remove a section from the plan, its words stay on the lyric sheet.
+* When you arrange the lyric sheet, the kit numbers the verses in their new order.
 
 # Which buttons use Claude? |
-Guide help buttons, Chat, Ideas, Build backwards and the Suggestor use your normal Claude usage.
-Rhymes, chords, checks, printing and saving don't use Claude.
-* The first time, Claude may ask if this page can use it. Say yes or those buttons won't work.
+These tools use your normal Claude usage: the Guide help buttons, Chat, Ideas, Build backwards and the Suggestor.
+These tools do not use Claude: rhymes, chords, checks, printing and saving.
+* Claude can ask for permission the first time. If you do not give permission, the Claude buttons do not work.
 
 = lessons | Song lessons
-# The parts of a song |
+# The sections of a song |
 - **Verse:** tells the story. The words change each time.
-- **Chorus:** the main feeling. The words stay the same each time.
-- **Pre-chorus:** a short build-up before the chorus. You don't always need one.
-- **Bridge:** shows up once, near the end, and says something new.
-- **Hook:** the bit that gets stuck in your head. It's usually the title.
-A good first shape is verse, chorus, verse, chorus, bridge, chorus.
+- **Pre-chorus:** prepares the listener for the chorus. It is optional.
+- **Chorus:** tells the main feeling. The words stay the same each time.
+- **Bridge:** gives new information near the end. It is optional.
+- **Hook:** the words that people remember. Usually, the hook is the title.
+A common order is verse, chorus, verse, chorus, bridge, chorus. A song that tells a long story can have 3 or 4 verses.
 
-# Finding an idea | write.ideas
-Look for a small moment. "The day we sold Grandpa's truck" gives you more to write about than "family."
+# Find an idea | write.ideas
+Choose a small moment. "The day we sold Grandpa's truck" gives you more details than "family."
 1. Set a timer for 6 minutes.
-2. Write down everything you can see, hear, smell and touch in that moment. Don't fix anything.
-3. Circle the two or three things that surprise you. Put those in your song.
+2. Write what you can see, hear, smell and touch in that moment. Do not correct your words.
+3. Circle 2 or 3 details that surprise you.
+4. Use these details in your song.
 
-# Writing a chorus | write.guide
-Say the main feeling in the plainest words you can. Keep it to 2 to 4 short lines, and put the title first or last.
-Test it by saying it to a friend. If you'd be embarrassed because it sounds fake, make it plainer. If you'd be embarrassed because it's true, keep it.
+# Write a chorus | write.guide
+1. Write the main feeling in plain words.
+2. Keep the chorus to 2 to 4 short lines.
+3. Put the title in the first line or the last line.
+4. Say the chorus to a friend. If it sounds false, use plainer words.
 
-# Writing a verse | write.guide
-Show it. Don't just name the feeling.
-- Naming it: "I'm so lonely without you."
-- Showing it: "I still set out two mugs, then put one back."
-Think of a camera. If it can't film the line, look for something it can film.
+# Write a verse | write.guide
+Show the feeling. Do not only name it.
+- This line names the feeling: "I'm so lonely without you."
+- This line shows the feeling: "I still set out two mugs, then put one back."
+Make sure that a camera can film the line.
 
-# Making verse 2 different | write.guide
-Verse 2 should go somewhere new. Ask yourself what happened next, what they said back, or what's different now.
-If you can swap verse 1 and verse 2 and nothing changes, one of them needs work.
+# Make each verse different | write.guide
+Give each verse a different job. Tell what happened next, what a person answered, or what changed.
+Exchange two verses to do a test. If the story stays the same, change one of the verses.
 
-# How rhyme works | write.rhymes
-- **Perfect rhyme:** the endings match. "Light" and "night."
-- **Near rhyme:** the vowel matches but the ending doesn't. "Home" and "alone."
-Write what's true first and rhyme it after. A near rhyme or no rhyme is better than a fake line.
-An easy pattern is to rhyme lines 2 and 4 and leave 1 and 3 alone.
+# How rhymes work | write.rhymes
+- **Perfect rhyme:** the end sounds are the same. Example: "light" and "night."
+- **Near rhyme:** the vowel sounds are the same, but the end sounds are different. Example: "home" and "alone."
+Write a true line first. Then look for a rhyme. A near rhyme is better than a false line.
+A simple pattern is to rhyme lines 2 and 4 only.
 
 # Syllables and beats | check.lines
-A syllable is one beat of a word. "Garage" has 2.
-Lines that sit in the same spot, like line 1 of each verse, are easier to sing when their counts are close.
-Say the line out loud and clap. The important words should land on the claps.
+A syllable is one beat of a word. "Garage" has 2 syllables.
+Compare the lines that have the same position in each verse. These lines are easier to sing if their syllable counts are almost the same.
+Say the line aloud and clap. The important words must be on the claps.
 
-# Comparisons that aren't worn out | write.ideas
-"Cold as ice" has been used so much that nobody hears it.
-1. Think of a job, hobby or chore you know well.
-2. Ask what goes wrong in it. What sticks, leaks, burns or runs out?
-3. Pick the one that's most like your feeling.
-Somebody who fixes cars might say "I keep turning the key and it just clicks."
+# Make new comparisons | write.ideas
+People hear "cold as ice" too frequently. Make your own comparison.
+1. Choose a job, a hobby or a task that you know well.
+2. Write the problems that occur in it. For example, something leaks, burns or stops.
+3. Choose the problem that is most like your feeling.
+Example from a mechanic: "I keep turning the key and it just clicks."
 
 # Chords for beginners | write.chords
-A chord is a few notes played together. A key is a family of chords that sound good together.
-Most songs use three or four chords over and over. Try one set for the verses and a different one for the chorus so the chorus feels like a change.
+A chord is two or more notes that you play together. A key is a group of notes and chords that sound good together.
+Most songs repeat 3 or 4 chords. Use one set of chords for the verses and a different set for the chorus.
 
-# Finishing and rewriting | check.feel
-Finish a rough version before you fix it. Then do one kind of fix at a time.
-1. Does the story make sense?
-2. Is there something real to picture in every verse?
-3. Are there any worn-out words?
-4. Is it easy to sing?
-5. Fix the rhymes last.
+# Complete and correct the song | check.feel
+Complete a first version before you make corrections. Then correct one thing at a time.
+1. Make sure that the story is clear.
+2. Make sure that each verse has a real detail.
+3. Replace overused phrases.
+4. Make sure that the lines are easy to sing.
+5. Correct the rhymes last.
 
 = tools | The writing tools
 # Lyric sheet | write.lyrics
-This is your song. Put a section name in square brackets above each part, like [Verse 1] or [Chorus].
-If you forget the brackets, press **Add the brackets**.
+The lyric sheet contains the words of your song. Put a section name in square brackets above each section. Examples: [Verse 1] and [Chorus].
+If a section name has no brackets, press **Add the brackets**.
 
 # Heart of the song | write.heart
-Questions about what the song means to you. The more real details you put in, the better Claude can help. You can skip any of them.
+These questions define the meaning of the song. Give true details to get better help from Claude. All questions are optional.
 
 # Chat | write.chat
-Ask Claude anything about your song. It can see your lyrics and notes. It asks questions first, because you're the one who knows what happened.
-Nothing goes on your sheet unless you press **Add to lyric sheet**.
+Ask Claude a question about your song. Claude can read your lyrics and notes. Claude asks you questions first, because you know the story.
+To put an answer on the lyric sheet, press **Add to lyric sheet**.
 
 # Ideas | write.ideas
-Pick what you want to do, fill in the box, and press **Go**. Try **I'm stuck, give me blanks to fill in** if your page is empty.
+1. Choose a tool from the list.
+2. Type your information in the box.
+3. Press **Go**.
+* If your page is empty, start with **I'm stuck, give me blanks to fill in**.
 
 # Rhymes and My words | write.rhymes
-Type a word to see what rhymes with it. Click any rhyme to look that one up.
-If a slang word is missing, add it under **My words** with a word that sounds like it.
+Type a word to see its rhymes. Click a rhyme to see the rhymes for that word.
+If a word is missing, add it below **My words**. Also type a word that sounds the same.
 
 # Chord helper | write.chords
-1. Pick a mood and a key.
-2. Click a set of chords. Press **Play it** to hear them.
-3. Press **Use for verses**, **Use for choruses** or **Use for the bridge**.
-The chords show up over your words on the print page.
+1. Choose a mood and a key.
+2. Click a set of chords.
+3. Press **Play it** to hear the chords.
+4. Press **Use for verses**, **Use for choruses** or **Use for the bridge**.
+The print page shows the chords above your words.
 
 # Build backwards | write.backwards
-Pick the last line of a section first, then write up to it. The end is what people remember.
-1. Choose a section and type its last line.
-2. Say what happens in plain words, with no rhymes.
-3. Press **Cut it into lines**, or write them yourself.
-4. Fix any line you don't like.
-5. Press **Add to my lyrics and lock it**.
-Locking tells Claude to leave that section alone. You can unlock it under **Finished sections**.
+With this tool, you write the last line of a section first.
+1. Choose a section.
+2. Type the last line.
+3. Tell what happens in plain words. Do not use rhymes.
+4. Press **Cut it into lines** or **Write my own lines**.
+5. Change the lines that you do not like.
+6. Press **Add to my lyrics and lock it**.
+The Claude tools do not change a locked section. To unlock it, go to **Finished sections**.
 
 # Suggestor | write.suggest
-Pick the whole song, one section or a few lines. Then choose how much help you want.
-- **Just give me notes:** Claude tells you what works and what to look at. It doesn't write anything.
-- **Light touch:** a few words change.
-- **Add missing parts:** new sections, and your lines stay put.
-- **Rewrite it:** anything can change in the part you picked.
-New words show in red. Nothing changes until you press **Use this suggestion**.
+1. Choose the full song, one section or some lines.
+2. Choose how much help you want.
+3. Press **Suggest**.
+4. To accept the result, press **Use this suggestion**.
+- **Just give me notes:** Claude gives advice. Claude does not write lines.
+- **Light touch:** Claude changes a few words.
+- **Add missing parts:** Claude writes new sections. Your lines do not change.
+- **Rewrite it:** Claude can change all the words in your selection.
+New words are red.
 
-= checking | Checking and printing
-# What the red notes mean | check.lines
-The number on the left is how many syllables the line has. The letter on the right shows the rhyme. Lines with the same letter rhyme, and a * means a near rhyme.
-Red notes are only tips. Keep any line you love.
+= checking | Check and print
+# Read the red notes | check.lines
+The number on the left is the syllable count. The letter on the right shows the rhyme. Lines with the same letter rhyme. A * shows a near rhyme.
+The red notes are only advice. You can ignore them.
 
 # Speed and length | check.length
-Type your BPM to get better syllable tips and a guess at how long the song runs. If you don't know it, leave it at 120.
+Type the speed of your song in BPM. The kit uses this number to calculate the length of the song. If you do not know the speed, use 120.
 
 # Print or share | check.print
-1. Open **Check and print** and go down to **Print or share**.
-2. Turn chords on or off.
-3. Press **Save a page to print**. Open the file it saves and print it.
-4. You can also press **Copy the page** and paste it into a document.
+1. Open **Check and print**. Then go to **Print or share**.
+2. Select or clear **Show chords**.
+3. Press **Save a page to print**.
+4. Open the file and print it.
+* To put the song in a document, press **Copy the page**. Then paste it.
 
 = fix | Fix a problem
-# I lost some words | songs.versions
-1. If there's an **Undo** button on the tool you used, press it.
-2. If not, open **Versions** on the Songs tab.
-3. Press **View** to look at an older copy, then **Restore**.
+# Some words are missing | songs.versions
+1. If the tool shows an **Undo** button, press it.
+2. If there is no **Undo** button, open **Versions** on the Songs tab.
+3. Press **View** to read an older version.
+4. Press **Restore** to use that version.
 
-# A Claude button doesn't work |
-1. Make sure you opened the kit inside Claude.
-2. If it says there were too many requests, wait a minute and try again.
-3. If it says Claude isn't allowed, reload the page and say yes when it asks.
+# A Claude button does not work |
+1. Make sure that you opened the kit in Claude.
+2. If the message says "too many requests," wait one minute. Then try again.
+3. If Claude does not have permission, reload the page. Then give permission.
 
-# My song isn't on my other device | songs.all
-Open the **Songs** tab and press **Refresh**. If you changed the same song in two places, the other copy goes under **Versions**.
+# A song is not on my other device | songs.all
+Open the **Songs** tab. Then press **Refresh**.
+If you changed the song on two devices, the other copy is in **Versions**.
 
-# There aren't many rhymes |
-You may have the small starter word list. In a Claude chat, say "build my rhyme dictionary for the Songwriter Tool Kit."
+# The kit shows only a few rhymes |
+The kit starts with a small word list. To get the large list, open a Claude chat and type "build my rhyme dictionary for the Songwriter Tool Kit."
 `;
 function drawHelp(){
   const mark = t => esc(t).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');

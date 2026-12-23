@@ -1,4 +1,11 @@
 # Changelog
 
+## 0.11
+- The Guide has a new Plan step. You can add, move and remove sections, with as many verses as you need
+- Six common plans to start from
+- You can skip any step, and the last step has buttons for the sections that are not written
+- Arrange the lyric sheet follows your plan and does not remove any words
+- Instructions and help pages are in short, plain technical English
+
 ## 0.10
 - First version
